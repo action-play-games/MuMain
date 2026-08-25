@@ -33,17 +33,9 @@ internal static class CppEmitter
     private static readonly IReadOnlyDictionary<string, string> KnownLanguageDisplayNames =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["de"]    = "Deutsch",
             ["en"]    = "English",
             ["es"]    = "Español",
-            ["id"]    = "Bahasa Indonesia",
-            ["ja"]    = "日本語",
-            ["pl"]    = "Polski",
-            ["pt"]    = "Português",
-            ["ru"]    = "Русский",
-            ["tl"]    = "Tagalog",
-            ["uk"]    = "Українська",
-            ["zh-TW"] = "繁體中文",
+            ["pt-BR"] = "Português (Brasil)",
         };
 
     /// Banner placed at the top of every generated file.

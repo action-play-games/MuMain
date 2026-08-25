@@ -2861,6 +2861,55 @@ namespace
         }
         return true;
     }
+
+    // Starts one pathfinding step in the direction requested by WASD. The
+    // vector is camera-relative, so "forward" always means toward the top of
+    // the current view. SendMove remains the only place which emits the
+    // movement packet and applies the regular UI/debuff restrictions.
+    bool StartKeyboardMovement(CHARACTER* c, OBJECT* o)
+    {
+        if (c->Movement
+            || g_pChatInputBox->HaveFocus()
+            || g_pNewUISystem->IsImpossibleSendMoveInterface())
+        {
+            return false;
+        }
+
+        const int forward = static_cast<int>(Core::Input::IsKeyDown('W'))
+            - static_cast<int>(Core::Input::IsKeyDown('S'));
+        const int strafe = static_cast<int>(Core::Input::IsKeyDown('D'))
+            - static_cast<int>(Core::Input::IsKeyDown('A'));
+        if (forward == 0 && strafe == 0)
+        {
+            return false;
+        }
+
+        constexpr float DegreesToRadians = 3.14159265358979323846f / 180.0f;
+        const float cameraYaw = g_Camera.Angle[2] * DegreesToRadians;
+        const float worldX = forward * std::sin(cameraYaw) + strafe * std::cos(cameraYaw);
+        const float worldY = forward * std::cos(cameraYaw) - strafe * std::sin(cameraYaw);
+        const int stepX = (worldX > 0.25f) - (worldX < -0.25f);
+        const int stepY = (worldY > 0.25f) - (worldY < -0.25f);
+
+        const int destinationX = std::clamp(c->PositionX + stepX, 0, 255);
+        const int destinationY = std::clamp(c->PositionY + stepY, 0, 255);
+        if (destinationX == c->PositionX && destinationY == c->PositionY)
+        {
+            return false;
+        }
+
+        TargetX = destinationX;
+        TargetY = destinationY;
+        if (!PathFinding2(c->PositionX, c->PositionY, TargetX, TargetY, &c->Path))
+        {
+            return false;
+        }
+
+        g_iFollowCharacter = -1;
+        c->MovementType = MOVEMENT_MOVE;
+        SendMove(c, o);
+        return c->Movement;
+    }
 }
 
 void MoveHero()
@@ -3057,9 +3106,11 @@ void MoveHero()
         GameLogic::Combat::UseSkillRagePosition(c);
     }
 
+    const bool keyboardMoveStarted = StartKeyboardMovement(c, o);
+
     CheckGate();
 
-    if (!MouseOnWindow && false == g_pNewUISystem->CheckMouseUse())
+    if (!keyboardMoveStarted && !MouseOnWindow && false == g_pNewUISystem->CheckMouseUse())
     {
         bool Success = false;
         if (MouseUpdateTime >= MouseUpdateTimeMax && !s_bIgnoreHeldClickAfterNpcTalk)

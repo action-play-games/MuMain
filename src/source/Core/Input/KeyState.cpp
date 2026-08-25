@@ -45,6 +45,10 @@ namespace Core::Input
             case VK_F10:     return SDL_SCANCODE_F10;
             case VK_F11:     return SDL_SCANCODE_F11;
             case VK_F12:     return SDL_SCANCODE_F12;
+            case VK_OEM_MINUS: return SDL_SCANCODE_MINUS;
+            case VK_OEM_PLUS:  return SDL_SCANCODE_EQUALS;
+            case VK_SUBTRACT:  return SDL_SCANCODE_KP_MINUS;
+            case VK_ADD:       return SDL_SCANCODE_KP_PLUS;
             case VK_SNAPSHOT: return SDL_SCANCODE_PRINTSCREEN;
             default:         return SDL_SCANCODE_UNKNOWN;
             }

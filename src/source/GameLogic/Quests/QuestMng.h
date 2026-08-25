@@ -103,6 +103,7 @@ public:
     virtual ~CQuestMng();
 
     void LoadQuestScript();
+    bool ReloadLocalizedQuestWords();
     void SetQuestRequestReward(const BYTE* pbyRequestRewardPacket);
     const SQuestRequestReward* GetRequestReward(DWORD dwQuestIndex);
 
@@ -140,7 +141,7 @@ public:
 protected:
     void LoadNPCDialogueScript();
     void LoadQuestProgressScript();
-    void LoadQuestWordsScript();
+    bool LoadQuestWordsScript(QuestWordsMap& destination);
 };
 
 extern CQuestMng g_QuestMng;

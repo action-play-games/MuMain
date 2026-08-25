@@ -94,10 +94,25 @@ void OrbitalCamera::ResetView()
     UpdateFrustum();
 }
 
+void OrbitalCamera::AdjustZoom(int steps)
+{
+    if (steps == 0)
+        return;
+
+    m_Radius = std::clamp(
+        m_Radius + static_cast<float>(steps) * ZOOM_STEP,
+        MIN_RADIUS,
+        MAX_RADIUS);
+    UpdateConfigForView();
+    UpdateFrustum();
+}
+
 void OrbitalCamera::ResetForScene(EGameScene scene)
 {
-    // Save current zoom before scene transition
+    // Save the complete player view before a scene transition.
     GameConfig::GetInstance().SetZoom((int)m_Radius);
+    GameConfig::GetInstance().SetCameraYaw((int)std::lround(m_DeltaYaw));
+    GameConfig::GetInstance().SetCameraPitch((int)std::lround(m_DeltaPitch));
     GameConfig::GetInstance().Save();
 
     // Phase 5: Proper scene-specific reset using switch statement
@@ -109,8 +124,8 @@ void OrbitalCamera::ResetForScene(EGameScene scene)
             ApplyConfigToState();
 
             // Reset orbital parameters for new scene
-            m_DeltaYaw = 0.0f;
-            m_DeltaPitch = 0.0f;
+            m_DeltaYaw = static_cast<float>(GameConfig::GetInstance().GetCameraYaw());
+            m_DeltaPitch = static_cast<float>(GameConfig::GetInstance().GetCameraPitch());
             m_Radius = (float)GameConfig::GetInstance().GetZoom();
             m_bInitialOffsetSet = false;
             break;
@@ -192,8 +207,8 @@ void OrbitalCamera::OnActivate(const CameraState& previousState)
     }
 
     // Step 4: Compute look-at point and initialize orbital parameters from it
-    m_DeltaYaw = 0.0f;
-    m_DeltaPitch = 0.0f;
+    m_DeltaYaw = static_cast<float>(GameConfig::GetInstance().GetCameraYaw());
+    m_DeltaPitch = static_cast<float>(GameConfig::GetInstance().GetCameraPitch());
 
     vec3_t lookAtPoint;
     CalculateLookAtPoint(SceneFlag, lookAtPoint);
@@ -378,6 +393,8 @@ void OrbitalCamera::OnDeactivate()
 
     // Save zoom level to config.ini
     GameConfig::GetInstance().SetZoom((int)m_Radius);
+    GameConfig::GetInstance().SetCameraYaw((int)std::lround(m_DeltaYaw));
+    GameConfig::GetInstance().SetCameraPitch((int)std::lround(m_DeltaPitch));
     GameConfig::GetInstance().Save();
 }
 
@@ -504,8 +521,9 @@ bool OrbitalCamera::Update()
 
 void OrbitalCamera::HandleInput()
 {
-    // Mouse wheel zoom. Always consume the wheel even when locked so a
-    // tick received while F10-locked doesn't leak through on unlock.
+    // The wheel rotates the orbital camera horizontally. Zoom is deliberately
+    // assigned to +/- so a future wheel-driven free-look does not conflict.
+    // Always consume the wheel so a tick cannot leak into another camera.
     if (MouseWheel != 0)
     {
         const int wheel = MouseWheel;
@@ -513,18 +531,8 @@ void OrbitalCamera::HandleInput()
 
         if (!CameraManager::Instance().IsZoomLocked())
         {
-            // 150 units/tick is intentionally a touch faster than the
-            // Default-camera ladder step (100 distance/rung) so continuous
-            // orbital zoom doesn't feel sluggish over the wider radius
-            // range. MouseWheel is already normalized to ticks in Winmain,
-            // so multiplying by it preserves multi-tick scrolls.
-            const float zoomSpeed = 150.0f;
-            m_Radius -= wheel * zoomSpeed;
-            m_Radius = std::clamp(m_Radius, MIN_RADIUS, MAX_RADIUS);
-
-            // Update terrain culling range based on zoom level and pitch.
-            UpdateConfigForView();
-            UpdateFrustum();
+            m_DeltaYaw += static_cast<float>(wheel) * WHEEL_YAW_STEP;
+            m_DeltaYaw = std::remainder(m_DeltaYaw, 360.0f);
         }
     }
 
@@ -532,7 +540,7 @@ void OrbitalCamera::HandleInput()
     // Check if button is currently pressed (not just was pressed)
     bool buttonHeld = MouseMButton;
 
-    if (buttonHeld)
+    if (buttonHeld && !CameraManager::Instance().IsZoomLocked())
     {
         if (!m_Input.Rotating)
         {

@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "GameLogic/Commands/ChatCommandCatalog.h"
 #include "I18N/All.h"
+#include "Data/GameConfig/GameConfig.h"
 
 #include "UI/NewUI/HUD/NewUIHotKey.h"
 #include "UI/NewUI/NewUISystem.h"
@@ -23,6 +24,15 @@
 #include "MUHelper/MuHelper.h"
 
 using namespace SEASON3B;
+
+namespace
+{
+bool IsBindingPressed(KeyBindingAction action)
+{
+    return !g_pChatInputBox->HaveFocus()
+        && SEASON3B::IsPress(GameConfig::GetInstance().GetKeyBinding(action));
+}
+}
 
 SEASON3B::CNewUIHotKey::CNewUIHotKey() : m_pNewUIMng(NULL), m_bStateGameOver(false)
 {
@@ -130,14 +140,14 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         return false;
     }
 
-    if (SEASON3B::IsPress(VK_TAB) == false && g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MINI_MAP) == true)
+    if (IsBindingPressed(KeyBindingAction::MiniMap) == false && g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_MINI_MAP) == true)
     {
         return false;
     }
 
     if (g_isCharacterBuff((&Hero->Object), eBuff_DuelWatch))
     {
-        if (SEASON3B::IsPress('M') == true)
+        if (IsBindingPressed(KeyBindingAction::MoveMap))
         {
             g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MOVEMAP);
             PlayBuffer(SOUND_CLICK01);
@@ -152,7 +162,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 
     if (CanUpdateKeyEventRelatedMyInventory() == true)
     {
-        if (SEASON3B::IsPress('I') || SEASON3B::IsPress('V'))
+        if (IsBindingPressed(KeyBindingAction::Inventory))
         {
             if (g_pNPCShop->IsSellingItem() == false)
             {
@@ -169,7 +179,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         return true;
     }
 
-    if (SEASON3B::IsPress('F'))
+    if (IsBindingPressed(KeyBindingAction::Friends))
     {
         if (gMapManager.InChaosCastle() == true)
         {
@@ -193,7 +203,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('I') || SEASON3B::IsPress('V'))
+    else if (IsBindingPressed(KeyBindingAction::Inventory))
     {
         if (g_pNPCShop->IsSellingItem() == false)
         {
@@ -202,31 +212,31 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
             return false;
         }
     }
-    else if (SEASON3B::IsPress('C'))
+    else if (IsBindingPressed(KeyBindingAction::Character))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_CHARACTER);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('T'))
+    else if (IsBindingPressed(KeyBindingAction::Quest))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MYQUEST);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('P'))
+    else if (IsBindingPressed(KeyBindingAction::Party))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_PARTY);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('G'))
+    else if (IsBindingPressed(KeyBindingAction::Guild))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_GUILDINFO);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('A'))
+    else if (IsBindingPressed(KeyBindingAction::MasterLevel))
     {
         if (gCharacterManager.IsMasterLevel(Hero->Class) == true
             && Hero->Class != CLASS_TEMPLENIGHT)
@@ -238,13 +248,13 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (SEASON3B::IsPress('U'))
+    else if (IsBindingPressed(KeyBindingAction::WindowMenu))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_WINDOW_MENU);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (gMapManager.InChaosCastle() == false && SEASON3B::IsPress('D'))
+    else if (gMapManager.InChaosCastle() == false && IsBindingPressed(KeyBindingAction::Command))
     {
         if (::IsStrifeMap(gMapManager.WorldActive))
         {
@@ -259,13 +269,13 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (SEASON3B::IsPress(VK_F1) == true)
+    else if (IsBindingPressed(KeyBindingAction::Help))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_HELP);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress('J') == true)
+    else if (IsBindingPressed(KeyBindingAction::ChatCommands))
     {
         // Only servers which offer their chat commands have something to show.
         if (GameLogic::Commands::Catalog().IsAvailable())
@@ -276,20 +286,20 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
 
         return false;
     }
-    else if (SEASON3B::IsPress('M') == true)
+    else if (IsBindingPressed(KeyBindingAction::MoveMap))
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MOVEMAP);
         PlayBuffer(SOUND_CLICK01);
 
         return false;
     }
-    else if (SEASON3B::IsPress(VK_TAB) == true && gMapManager.InBattleCastle() == true)
+    else if (IsBindingPressed(KeyBindingAction::MiniMap) && gMapManager.InBattleCastle() == true)
     {
         g_pNewUISystem->Toggle(SEASON3B::INTERFACE_SIEGEWARFARE);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress(VK_TAB) == true)
+    else if (IsBindingPressed(KeyBindingAction::MiniMap))
     {
         if (g_pNewUIMiniMap->m_bSuccess == false)
         {
@@ -301,7 +311,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         return false;
     }
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (SEASON3B::IsPress('X') == true)
+    else if (IsBindingPressed(KeyBindingAction::CashShop))
     {
         g_ConsoleDebug->Write(MCD_NORMAL, L"InGameShopStatue.Txt CallStack - CNewUIHotKey.UpdateKeyEvent()");
         if (g_pInGameShop->IsInGameShopOpen() == false)
@@ -342,7 +352,7 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         return false;
     }
 #endif // PBG_ADD_INGAMESHOP_UI_MAINFRAME
-    else if (SEASON3B::IsPress('B'))
+    else if (IsBindingPressed(KeyBindingAction::GensRanking))
     {
         if (!g_pNewUIGensRanking->SetGensInfo())
             return false;
@@ -351,15 +361,9 @@ bool SEASON3B::CNewUIHotKey::UpdateKeyEvent()
         PlayBuffer(SOUND_CLICK01);
         return false;
     }
-    else if (SEASON3B::IsPress(VK_HOME) && !g_pChatInputBox->HaveFocus())
+    else if (IsBindingPressed(KeyBindingAction::MuHelper) && !g_pChatInputBox->HaveFocus())
     {
         MUHelper::g_MuHelper.Toggle();
-        PlayBuffer(SOUND_CLICK01);
-        return false;
-    }
-    else if (SEASON3B::IsPress('Z'))
-    {
-        g_pNewUISystem->Toggle(SEASON3B::INTERFACE_MUHELPER);
         PlayBuffer(SOUND_CLICK01);
         return false;
     }

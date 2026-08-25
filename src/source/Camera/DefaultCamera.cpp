@@ -302,12 +302,10 @@ bool DefaultCamera::Update()
         ResetForScene(SceneFlag);
     }
 
-    // Player input: mouse wheel cycles the zoom ladder when CameraManager
-    // is unlocked (F10 toggle). Only meaningful in MainScene;
-    // CalculateCameraPosition() seeds g_shCameraLevel from m_PlayerZoomLevel
-    // each frame outside cutscenes.
+    // The wheel is reserved for orbital rotation. Consume it while the
+    // legacy camera is active so an old tick cannot rotate after an F9 switch.
     if (SceneFlag == MAIN_SCENE)
-        HandleWheelZoom();
+        ConsumeMouseWheel();
 
     // FIX: Check if LoginScene is using WALK_PATHS animation (tour mode OFF)
     // In this case, MoveCamera() in LoginScene updates g_Camera directly
@@ -729,30 +727,21 @@ void DefaultCamera::ResetView()
     m_PlayerZoomLevel = PLAYER_ZOOM_LEVEL_DEFAULT;
 }
 
-void DefaultCamera::HandleWheelZoom()
+void DefaultCamera::AdjustZoom(int steps)
+{
+    if (steps == 0)
+        return;
+
+    m_PlayerZoomLevel = std::clamp(
+        m_PlayerZoomLevel + steps,
+        0,
+        PLAYER_ZOOM_LEVEL_COUNT - 1);
+}
+
+void DefaultCamera::ConsumeMouseWheel()
 {
     extern int MouseWheel;
-    if (MouseWheel == 0)
-        return;
-
-    // Always consume the wheel, even when locked. Otherwise a wheel tick
-    // received while locked stays in MouseWheel and fires the moment the
-    // player unlocks (looks like a phantom zoom on F10 release).
-    const int wheel = MouseWheel;
     MouseWheel = 0;
-
-    if (CameraManager::Instance().IsZoomLocked())
-        return;
-
-    // Wheel up (positive ticks) zooms in -> lower index. MouseWheel is
-    // already normalized to ticks in Winmain (HIWORD / WHEEL_DELTA), so a
-    // fast scroll producing 2+ ticks per frame moves multiple ladder rungs.
-    m_PlayerZoomLevel -= wheel;
-
-    if (m_PlayerZoomLevel < 0)
-        m_PlayerZoomLevel = 0;
-    if (m_PlayerZoomLevel >= PLAYER_ZOOM_LEVEL_COUNT)
-        m_PlayerZoomLevel = PLAYER_ZOOM_LEVEL_COUNT - 1;
 }
 
 void DefaultCamera::UpdateCameraDistance()

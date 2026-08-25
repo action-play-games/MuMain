@@ -10,6 +10,7 @@
 #include "UI/NewUI/NewUIManager.h"
 #include "UI/NewUI/Inventory/NewUIMyInventory.h"
 #include "UI/NewUI/Widgets/NewUIComboBox.h"
+#include <string>
 
 namespace SEASON3B
 {
@@ -78,6 +79,8 @@ namespace SEASON3B
         void RenderFrame();
         void RenderContents();
         void RenderButtons();
+        void RenderPageTabs();
+        void RenderKeyBindings();
 
         // UpdateMouseEvent helpers
         void HandleCheckboxInputs();
@@ -85,6 +88,10 @@ namespace SEASON3B
         void OnSoundVolumeChanged();
         void OnMusicVolumeChanged();
         void HandleRenderLevelSlider();
+        bool HandlePageTabs();
+        bool HandleKeyBindingMouse();
+        bool HandleKeyBindingKey();
+        int GetPressedBindingKey() const;
 
     private:
         CNewUIManager* m_pNewUIMng;
@@ -107,6 +114,10 @@ namespace SEASON3B
         // Set when a combo consumes a click; swallows the rest of that mouse-hold
         // so the release can't fall through to the Close button (see UpdateMouseEvent).
         bool m_bSwallowClickHold = false;
+        bool m_bKeyBindingsPage = false;
+        int m_iKeyBindingPage = 0;
+        int m_iCapturingBinding = -1;
+        std::wstring m_KeyBindingStatus;
 
         CNewUIComboBox m_ResolutionCombo;
         CNewUIComboBox m_LanguageCombo;

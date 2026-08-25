@@ -3,8 +3,9 @@
 
 #include "stdafx.h"
 #include "MoveCommandData.h"
+#include "Data/Translation/LegacyTextEncoding.h"
 
-
+#include <iterator>
 
 using namespace SEASON3B;
 
@@ -56,8 +57,16 @@ bool CMoveCommandData::Create(const std::wstring& filename)
         pMoveInfoData->_ReqInfo.iReqLevel = moveReqInfo.iReqLevel;
         pMoveInfoData->_ReqInfo.iReqZen = moveReqInfo.iReqZen;
         pMoveInfoData->_ReqInfo.m_iReqMaxLevel = moveReqInfo.m_iReqMaxLevel;
-        CMultiLanguage::ConvertFromUtf8(pMoveInfoData->_ReqInfo.szMainMapName, moveReqInfo.szMainMapName, sizeof moveReqInfo.szMainMapName);
-        CMultiLanguage::ConvertFromUtf8(pMoveInfoData->_ReqInfo.szSubMapName, moveReqInfo.szSubMapName, sizeof moveReqInfo.szSubMapName);
+        Data::Translation::LegacyText::ConvertWindows1252ToWide(
+            pMoveInfoData->_ReqInfo.szMainMapName,
+            std::size(pMoveInfoData->_ReqInfo.szMainMapName),
+            moveReqInfo.szMainMapName,
+            sizeof moveReqInfo.szMainMapName);
+        Data::Translation::LegacyText::ConvertWindows1252ToWide(
+            pMoveInfoData->_ReqInfo.szSubMapName,
+            std::size(pMoveInfoData->_ReqInfo.szSubMapName),
+            moveReqInfo.szSubMapName,
+            sizeof moveReqInfo.szSubMapName);
 
         m_listMoveInfoData.push_back(pMoveInfoData);
     }

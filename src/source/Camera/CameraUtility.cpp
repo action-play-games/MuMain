@@ -7,6 +7,7 @@
 #include "CameraManager.h"
 #include "Camera/CameraMove.h"
 #include "Render/Terrain/ZzzLodTerrain.h"
+#include "UI/Legacy/UIManager.h"
 
 // External variable declarations
 extern short g_shCameraLevel;
@@ -19,6 +20,8 @@ namespace
 {
     bool s_bF9KeyPressed  = false;  // F9  — cycle camera mode
     bool s_bF11KeyPressed = false;  // F11 — reset active view
+    bool s_bZoomInKeyPressed = false;
+    bool s_bZoomOutKeyPressed = false;
 }
 
 /**
@@ -33,14 +36,26 @@ static void HandleCameraHotkeys()
 {
     const bool bF9Down  = Core::Input::IsKeyDown(VK_F9);
     const bool bF11Down = Core::Input::IsKeyDown(VK_F11);
+    const bool bZoomInDown = Core::Input::IsKeyDown(VK_OEM_PLUS)
+        || Core::Input::IsKeyDown(VK_ADD);
+    const bool bZoomOutDown = Core::Input::IsKeyDown(VK_OEM_MINUS)
+        || Core::Input::IsKeyDown(VK_SUBTRACT);
+    const bool bTextInputActive = g_pUIManager != nullptr
+        && g_pUIManager->IsInputEnable();
 
     if (bF9Down && !s_bF9KeyPressed)
         CameraManager::Instance().CycleToNextMode();
     if (bF11Down && !s_bF11KeyPressed)
         CameraManager::Instance().ResetActiveView();
+    if (!bTextInputActive && bZoomInDown && !s_bZoomInKeyPressed)
+        CameraManager::Instance().AdjustZoom(1);
+    if (!bTextInputActive && bZoomOutDown && !s_bZoomOutKeyPressed)
+        CameraManager::Instance().AdjustZoom(-1);
 
     s_bF9KeyPressed  = bF9Down;
     s_bF11KeyPressed = bF11Down;
+    s_bZoomInKeyPressed = bZoomInDown;
+    s_bZoomOutKeyPressed = bZoomOutDown;
 }
 
 /**

@@ -1,6 +1,8 @@
 #include "stdafx.h"
 #include "GameConfig.h"
 
+#include <algorithm>
+
 #ifdef _WIN32
 #include <imagehlp.h>
 #endif
@@ -9,6 +11,103 @@
 #include "Core/Platform/WinCompat.h"
 #include "Core/Platform/WinIni.h"  // private-profile (.ini) API
 #include "Core/Platform/Dpapi.h"   // DPAPI credential crypto (no-op off Windows)
+
+namespace
+{
+using KeyBindings = std::array<int, static_cast<size_t>(KeyBindingAction::Count)>;
+
+constexpr std::array<const wchar_t*, static_cast<size_t>(KeyBindingAction::Count)> KeyBindingKeys = {
+    CfgKeys::CfgKeyPotion1, CfgKeys::CfgKeyPotion2, CfgKeys::CfgKeyPotion3, CfgKeys::CfgKeyPotion4,
+    CfgKeys::CfgKeyChat, CfgKeys::CfgKeyFriends, CfgKeys::CfgKeyInventory, CfgKeys::CfgKeyCharacter,
+    CfgKeys::CfgKeyQuest, CfgKeys::CfgKeyParty, CfgKeys::CfgKeyGuild, CfgKeys::CfgKeyMasterLevel,
+    CfgKeys::CfgKeyWindowMenu, CfgKeys::CfgKeyCommand, CfgKeys::CfgKeyHelp, CfgKeys::CfgKeyChatCommands,
+    CfgKeys::CfgKeyMoveMap,
+    CfgKeys::CfgKeyMiniMap, CfgKeys::CfgKeyCashShop, CfgKeys::CfgKeyGensRanking, CfgKeys::CfgKeyMuHelper,
+};
+
+constexpr KeyBindings DefaultKeyBindings = {
+    CfgDefaults::CfgDefaultPotion1, CfgDefaults::CfgDefaultPotion2,
+    CfgDefaults::CfgDefaultPotion3, CfgDefaults::CfgDefaultPotion4,
+    CfgDefaults::CfgDefaultChat, CfgDefaults::CfgDefaultFriends,
+    CfgDefaults::CfgDefaultInventory, CfgDefaults::CfgDefaultCharacter,
+    CfgDefaults::CfgDefaultQuest, CfgDefaults::CfgDefaultParty,
+    CfgDefaults::CfgDefaultGuild, CfgDefaults::CfgDefaultMasterLevel,
+    CfgDefaults::CfgDefaultWindowMenu, CfgDefaults::CfgDefaultCommand,
+    CfgDefaults::CfgDefaultHelp, CfgDefaults::CfgDefaultChatCommands, CfgDefaults::CfgDefaultMoveMap,
+    CfgDefaults::CfgDefaultMiniMap, CfgDefaults::CfgDefaultCashShop,
+    CfgDefaults::CfgDefaultGensRanking, CfgDefaults::CfgDefaultMuHelper,
+};
+
+bool MigrateLegacyQuickItemDefaults(KeyBindings& bindings)
+{
+    constexpr std::array<int, 5> legacyKeys{'Z', 'X', 'C', 'V', 'F'};
+    constexpr std::array<int, 5> replacementKeys{'Q', 'E', 'R', 'F', 'N'};
+    constexpr std::array<KeyBindingAction, 5> migratedActions{
+        KeyBindingAction::Potion1,
+        KeyBindingAction::Potion2,
+        KeyBindingAction::Potion3,
+        KeyBindingAction::Potion4,
+        KeyBindingAction::Friends,
+    };
+
+    for (size_t index = 0; index < migratedActions.size(); ++index)
+    {
+        const auto actionIndex = static_cast<size_t>(migratedActions[index]);
+        if (bindings[actionIndex] != legacyKeys[index])
+        {
+            return false;
+        }
+    }
+
+    for (size_t index = 0; index < bindings.size(); ++index)
+    {
+        const bool isMigratedAction = std::find(
+            migratedActions.begin(),
+            migratedActions.end(),
+            static_cast<KeyBindingAction>(index)) != migratedActions.end();
+        if (isMigratedAction)
+        {
+            continue;
+        }
+
+        if (std::find(replacementKeys.begin(), replacementKeys.end(), bindings[index]) != replacementKeys.end())
+        {
+            return false;
+        }
+    }
+
+    for (size_t index = 0; index < migratedActions.size(); ++index)
+    {
+        bindings[static_cast<size_t>(migratedActions[index])] = replacementKeys[index];
+    }
+    return true;
+}
+
+std::wstring NormalizeUILocale(const std::wstring& locale, const std::wstring& legacyLanguage)
+{
+    if (locale == L"pt" || locale == L"pt-BR")
+        return L"pt-BR";
+    if (locale == L"es")
+        return L"es";
+    if (locale == L"en")
+        return L"en";
+
+    if (legacyLanguage == L"Por")
+        return L"pt-BR";
+    if (legacyLanguage == L"Spn")
+        return L"es";
+    return L"en";
+}
+
+std::wstring LegacyLanguageForLocale(const std::wstring& locale)
+{
+    if (locale == L"pt-BR")
+        return L"Por";
+    if (locale == L"es")
+        return L"Spn";
+    return L"Eng";
+}
+}
 
 GameConfig& GameConfig::GetInstance()
 {
@@ -73,10 +172,19 @@ void GameConfig::Load()
     m_chatCommandFavourites = ReadStringList(L"ChatCommands", L"Favourite");
     m_chatCommandTemplates = ReadStringList(L"ChatCommands", L"Template");
 
-    m_uiLocale = ReadString(CfgSectionUI, CfgKeyUILocale, CfgDefaultUILocale);
+    m_uiLocale = NormalizeUILocale(
+        ReadString(CfgSectionUI, CfgKeyUILocale, CfgDefaultUILocale),
+        m_languageSelection);
+    m_languageSelection = LegacyLanguageForLocale(m_uiLocale);
     m_fontSelection = ReadString(CfgSectionUI, CfgKeyFont, CfgDefaultFont);
 
     m_zoom = ReadInt(CfgSectionCamera, CfgKeyZoom, CfgDefaultZoom);
+    m_cameraYaw = ReadInt(CfgSectionCamera, CfgKeyCameraYaw, CfgDefaultCameraYaw);
+    m_cameraPitch = std::clamp(
+        ReadInt(CfgSectionCamera, CfgKeyCameraPitch, CfgDefaultCameraPitch),
+        -80,
+        80);
+    LoadKeyBindings();
 
     // Strip keys/sections we used to write but no longer use, so user config
     // files don't accumulate orphans. Append one line per retired key — no
@@ -120,6 +228,14 @@ void GameConfig::Save()
     WriteString(CfgSectionUI, CfgKeyFont, m_fontSelection);
 
     WriteInt(CfgSectionCamera, CfgKeyZoom, m_zoom);
+    WriteInt(CfgSectionCamera, CfgKeyCameraYaw, m_cameraYaw);
+    WriteInt(CfgSectionCamera, CfgKeyCameraPitch, m_cameraPitch);
+
+    SaveKeyBindings();
+
+    // Flush the Windows private-profile cache so settings survive an immediate
+    // client restart or shutdown after the player presses Apply/OK.
+    WritePrivateProfileStringW(nullptr, nullptr, nullptr, m_configPath.wstring().c_str());
 }
 
 std::vector<std::wstring> GameConfig::ReadStringList(const wchar_t* section, const wchar_t* keyPrefix)
@@ -200,12 +316,14 @@ void GameConfig::ClearCredentials()
 
 void GameConfig::SetLanguageSelection(const std::wstring& lang)
 {
-    m_languageSelection = lang;
+    m_uiLocale = NormalizeUILocale(L"", lang);
+    m_languageSelection = LegacyLanguageForLocale(m_uiLocale);
 }
 
 void GameConfig::SetUILocale(const std::wstring& locale)
 {
-    m_uiLocale = locale;
+    m_uiLocale = NormalizeUILocale(locale, m_languageSelection);
+    m_languageSelection = LegacyLanguageForLocale(m_uiLocale);
 }
 
 void GameConfig::SetFontSelection(const std::wstring& font)
@@ -236,6 +354,132 @@ void GameConfig::SetServerPort(int port)
 void GameConfig::SetZoom(int zoom)
 {
     m_zoom = zoom;
+}
+
+void GameConfig::SetCameraYaw(int yaw)
+{
+    m_cameraYaw = yaw % 360;
+}
+
+void GameConfig::SetCameraPitch(int pitch)
+{
+    m_cameraPitch = std::clamp(pitch, -80, 80);
+}
+
+int GameConfig::GetKeyBinding(KeyBindingAction action) const
+{
+    return m_keyBindings[static_cast<size_t>(action)];
+}
+
+bool GameConfig::TrySetKeyBinding(KeyBindingAction action, int virtualKey)
+{
+    if (!IsValidKeyBinding(virtualKey) || IsReservedMovementKey(virtualKey))
+    {
+        return false;
+    }
+
+    const size_t requestedIndex = static_cast<size_t>(action);
+    for (size_t index = 0; index < m_keyBindings.size(); ++index)
+    {
+        if (index != requestedIndex && m_keyBindings[index] == virtualKey)
+        {
+            return false;
+        }
+    }
+
+    m_keyBindings[requestedIndex] = virtualKey;
+    return true;
+}
+
+void GameConfig::ResetKeyBindingsToDefaults()
+{
+    m_keyBindings = DefaultKeyBindings;
+}
+
+void GameConfig::LoadKeyBindings()
+{
+    using namespace CfgSections;
+
+    KeyBindings configuredBindings{};
+    for (size_t index = 0; index < KeyBindingKeys.size(); ++index)
+    {
+        configuredBindings[index] = ReadInt(
+            CfgSectionKeyBindings,
+            KeyBindingKeys[index],
+            DefaultKeyBindings[index]);
+    }
+
+    const bool migratedLegacyDefaults = MigrateLegacyQuickItemDefaults(configuredBindings);
+
+    // Validate the persisted set as a whole. Validating one action at a time
+    // against the defaults would reject legitimate swaps, for example when
+    // Friends takes Character's old key after Character has moved elsewhere.
+    for (size_t index = 0; index < configuredBindings.size(); ++index)
+    {
+        const int configuredKey = configuredBindings[index];
+        if (!IsValidKeyBinding(configuredKey) || IsReservedMovementKey(configuredKey))
+        {
+            ResetKeyBindingsToDefaults();
+            return;
+        }
+        for (size_t other = index + 1; other < configuredBindings.size(); ++other)
+        {
+            if (configuredBindings[other] == configuredKey)
+            {
+                ResetKeyBindingsToDefaults();
+                return;
+            }
+        }
+    }
+
+    m_keyBindings = configuredBindings;
+    if (migratedLegacyDefaults)
+    {
+        SaveKeyBindings();
+        WritePrivateProfileStringW(nullptr, nullptr, nullptr, m_configPath.wstring().c_str());
+    }
+}
+
+void GameConfig::SaveKeyBindings()
+{
+    for (size_t index = 0; index < KeyBindingKeys.size(); ++index)
+    {
+        WriteInt(CfgSections::CfgSectionKeyBindings, KeyBindingKeys[index], m_keyBindings[index]);
+    }
+}
+
+bool GameConfig::IsValidKeyBinding(int virtualKey) const
+{
+    if ((virtualKey >= '0' && virtualKey <= '9')
+        || (virtualKey >= 'A' && virtualKey <= 'Z')
+        || (virtualKey >= VK_F1 && virtualKey <= VK_F12))
+    {
+        return true;
+    }
+
+    switch (virtualKey)
+    {
+    case VK_RETURN:
+    case VK_TAB:
+    case VK_HOME:
+    case VK_END:
+    case VK_INSERT:
+    case VK_DELETE:
+    case VK_PRIOR:
+    case VK_NEXT:
+    case VK_UP:
+    case VK_DOWN:
+    case VK_LEFT:
+    case VK_RIGHT:
+        return true;
+    default:
+        return false;
+    }
+}
+
+bool GameConfig::IsReservedMovementKey(int virtualKey) const
+{
+    return virtualKey == 'W' || virtualKey == 'A' || virtualKey == 'S' || virtualKey == 'D';
 }
 
 // Helper function to convert binary data to hex string

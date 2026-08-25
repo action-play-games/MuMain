@@ -46,3 +46,11 @@ build-linux/
 **/*.log
 # Local-only files
 docs/reviews/
+
+# ProjMU local runnable client in src/bin. Source assets under this directory
+# remain tracked when they were already committed; generated runtime files do not.
+/src/bin/Main.exe
+/src/bin/MUnique.Client.Library.dll
+/src/bin/MuClient.lib
+/src/bin/config.ini
+/src/bin/MuError.log

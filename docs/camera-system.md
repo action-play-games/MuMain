@@ -13,7 +13,7 @@ For the in-editor tuning UI, see [`dev-editor.md`](dev-editor.md).
 | Camera | Where | Notes |
 |--------|-------|-------|
 | **Default** | Everywhere | Original third-person follow. |
-| **Orbital** | Gameplay maps only | Middle-mouse drag to look around, wheel to zoom. |
+| **Orbital** | Gameplay maps only | Mouse wheel or middle-mouse drag to look around. |
 | **FreeFly** | Editor only | Free-look spectator. Not in Release builds. |
 
 Switching cameras outside gameplay (login, character select) is not
@@ -27,23 +27,26 @@ automatically returns you to Default.
 | Key | Action |
 |-----|--------|
 | **F9** | Cycle to the next camera (Default ↔ Orbital). |
-| **F10** | Toggle zoom lock. Default is **on** so the wheel never zooms by accident. |
-| **F11** | Reset the active camera. Default returns to its starting zoom rung; Orbital also resets rotation. |
-| **Mouse wheel** | Zoom in / out (when zoom is unlocked). |
-| **Middle-mouse drag** | Rotate the Orbital camera. |
+| **F10** | Lock or unlock player-controlled camera input. Default is **unlocked**. While locked, keyboard zoom and Orbital mouse rotation are disabled. |
+| **F11** | Emergency reset of the active camera. Default returns to its starting zoom rung; Orbital also resets rotation. This remains available while F10 is locked. |
+| **-** | Move the active gameplay camera one step closer. |
+| **+** | Move the active gameplay camera one step farther away. The numeric keypad is also supported. |
+| **Mouse wheel** | Rotate the Orbital camera horizontally in 10-degree steps. |
+| **Middle-mouse drag** | Fine horizontal and vertical rotation of the Orbital camera. |
 
-Tip: F10 is "global" - toggling it once unlocks the wheel for whichever
-camera is active, and it stays unlocked through camera switches until you
-press F10 again.
+Camera shortcuts are disabled outside gameplay, and `+`/`-` are ignored while
+a text field or chat entry owns the keyboard. F10 locks `+`/`-`, the Orbital
+wheel and middle-mouse rotation until pressed again. F11 deliberately bypasses
+that lock so the player can always recover from an uncomfortable angle.
 
 ---
 
 ## What's new
 
-- **F10 zoom lock and F11 reset.** Both keys work with whichever camera
-  is currently active.
-- **Orbital wheel zoom remembers your last setting** across sessions (saved
-  to `config.ini` under `[Camera] Zoom`).
+- **F10 camera-input lock and F11 emergency reset.** Both keys work with
+  whichever camera is currently active, and F11 remains available while locked.
+- **Keyboard zoom and orbital orientation remember the last setting** across
+  sessions (saved under `[Camera]` as `Zoom`, `Yaw`, and `Pitch`).
 - **Eight Default zoom rungs** (was five). The ladder now adds three
   closer-in steps below the previous floor; the starting rung sits one
   step in from the original middle. F11 returns you to that starting rung.

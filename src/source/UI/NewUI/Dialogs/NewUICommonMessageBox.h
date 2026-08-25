@@ -144,6 +144,7 @@ namespace SEASON3B
         DWORD GetType();
 
         bool Create(DWORD dwType, float fPriority = 3.f);
+        bool CreateScaled(DWORD dwType, float layoutScale, float fPriority = 3.f);
         bool Create(DWORD dwType, const type_string& strMsg, DWORD dwColor = CLRDW_WHITE, BYTE byFontType = MSGBOX_FONT_NORMAL, float fPriority = 3.f);
 
         void SetPos(int x, int y);
@@ -178,7 +179,10 @@ namespace SEASON3B
         void RenderTexts();
         void RenderButtons();
 
+        float Scale(float value) const { return value * m_fLayoutScale; }
+
         DWORD m_dwType;
+        float m_fLayoutScale;
         type_vector_msgdata m_MsgDataList;
 
         // button

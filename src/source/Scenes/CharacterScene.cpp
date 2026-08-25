@@ -257,6 +257,9 @@ static void SetupCharacterSceneViewport(int& outWidth, int& outHeight)
         vec3_t cameraPos;
         VectorCopy(g_Camera.Position, cameraPos);
         CreateFrustrum((float)outWidth / (float)REFERENCE_WIDTH, 430.f / (float)REFERENCE_HEIGHT, cameraPos);
+        // This is a small, fixed presentation world. Render all of its terrain
+        // so transient gameplay-camera frustum state cannot hide the backdrop.
+        ResetFrustrumBoundsFullTerrain();
     }
 
     CameraProjection::ScreenToWorldRay(g_Camera, MouseX, MouseY, MouseTarget);

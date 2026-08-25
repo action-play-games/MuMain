@@ -3079,7 +3079,7 @@ bool TestFrustrum2D(float x, float y, float Range)
 {
     extern EGameScene SceneFlag;
     if (SceneFlag == SERVER_LIST_SCENE || SceneFlag == WEBZEN_SCENE || SceneFlag == LOADING_SCENE
-        || SceneFlag == LOG_IN_SCENE)
+        || SceneFlag == LOG_IN_SCENE || SceneFlag == CHARACTER_SCENE)
         return true;
 
     // Fast path: unrolled 4-edge test for Legacy/Default cameras

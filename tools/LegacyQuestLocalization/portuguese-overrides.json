@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "questTitles": [
+    {
+      "record": 0,
+      "value": "Pergaminho do Imperador"
+    },
+    {
+      "record": 1,
+      "value": "Os três tesouros de Mu"
+    },
+    {
+      "record": 2,
+      "value": "Obtenha Status de herói!"
+    },
+    {
+      "record": 3,
+      "value": "Segredo da Pedra Negra"
+    },
+    {
+      "record": 4,
+      "value": "Evidência de força"
+    },
+    {
+      "record": 5,
+      "value": "Infiltre no Quartel de Balgass"
+    },
+    {
+      "record": 6,
+      "value": "Entre na área da Escuridão"
+    }
+  ],
+  "questWords": [
+    {
+      "index": 1,
+      "value": "Boas-vindas ao mundo de Mu.;Estivemos esperando a chegada de um herói como você para pôr fim ao caos que Kundun trouxe ao mundo de Mu."
+    },
+    {
+      "index": 1500,
+      "value": "Erro no script de diálogo do NPC!"
+    },
+    {
+      "index": 1501,
+      "value": "Selecione uma missão."
+    },
+    {
+      "index": 1502,
+      "value": "Não existem missões disponíveis. Volte mais tarde."
+    }
+  ]
+}

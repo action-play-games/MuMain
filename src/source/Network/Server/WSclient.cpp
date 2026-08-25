@@ -1,4 +1,5 @@
 ﻿#include "stdafx.h"
+#include "GameLogic/Items/QuickItemBindings.h"
 #include "UI/Chat/Chat.h"
 #include <memory>
 #include "UI/Legacy/UIManager.h"
@@ -9934,20 +9935,26 @@ void ReceiveOption(const BYTE* ReceiveBuffer)
         g_pOption->SetSlideHelp(true);
     }
 
-    BYTE byQLevel, byWLevel, byELevel, byRLevel;
-    byQLevel = (Data->QWERLevel & 0xFF000000) >> 24;
-    byWLevel = (Data->QWERLevel & 0x00FF0000) >> 16;
-    byELevel = (Data->QWERLevel & 0x0000FF00) >> 8;
-    byRLevel = Data->QWERLevel & 0x000000FF;
+    const GameLogic::Items::QuickBindings::EncodedValues itemLevels{
+        static_cast<BYTE>((Data->QWERLevel & 0xFF000000) >> 24),
+        static_cast<BYTE>((Data->QWERLevel & 0x00FF0000) >> 16),
+        static_cast<BYTE>((Data->QWERLevel & 0x0000FF00) >> 8),
+        static_cast<BYTE>(Data->QWERLevel & 0x000000FF),
+    };
+    const GameLogic::Items::QuickBindings::EncodedValues receivedItemOffsets{
+        Data->KeyQWE[0], Data->KeyQWE[1], Data->KeyQWE[2], Data->KeyR,
+    };
+    const auto itemOffsets = GameLogic::Items::QuickBindings::NormalizeLegacyUninitialized(receivedItemOffsets);
 
-    g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_Q, Data->KeyQWE[0] + ITEM_POTION, byQLevel);
-    g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_W, Data->KeyQWE[1] + ITEM_POTION, byWLevel);
-    g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_E, Data->KeyQWE[2] + ITEM_POTION, byELevel);
+    for (int hotKey = 0; hotKey < SEASON3B::HOTKEY_COUNT; ++hotKey)
+    {
+        const int itemType = GameLogic::Items::QuickBindings::DecodeItemType(itemOffsets[hotKey], ITEM_POTION);
+        g_pMainFrame->SetItemHotKey(hotKey, itemType, itemLevels[hotKey]);
+    }
 
     BYTE wChatListBoxSize = (Data->ChatLogBox >> 4) * 3;
     BYTE wChatListBoxBackAlpha = Data->ChatLogBox & 0x0F;
 
-    g_pMainFrame->SetItemHotKey(SEASON3B::HOTKEY_R, Data->KeyR + ITEM_POTION, byRLevel);
 }
 
 void ReceiveEventChipInfomation(const BYTE* ReceiveBuffer)

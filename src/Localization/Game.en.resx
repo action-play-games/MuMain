@@ -728,7 +728,7 @@
     <comment>legacy_id=178</comment>
   </data>
   <data name="Knight specific skill" xml:space="preserve">
-    <value>Knight specific skill</value>
+    <value>Dark Knight specific skill</value>
     <comment>legacy_id=179</comment>
   </data>
   <data name="Guild" xml:space="preserve">
@@ -4658,7 +4658,7 @@
     <comment>legacy_id=1241</comment>
   </data>
   <data name="Magic Gladiator, Dark lord" xml:space="preserve">
-    <value>Magic Gladiator, Dark lord</value>
+    <value>Magic Gladiator, Dark Lord</value>
     <comment>legacy_id=1242</comment>
   </data>
   <data name="Character that can't be created" xml:space="preserve">
@@ -6398,7 +6398,7 @@
     <comment>legacy_id=1707</comment>
   </data>
   <data name="ComplexCharacterThatHasACharacteristics" xml:space="preserve">
-    <value>Complex character that has a characteristics of the Dark knight and Dark wizard. Master in a close-range combat and can command spells freely.</value>
+    <value>Complex character that has a characteristics of the Dark Knight and Dark Wizard. Master in a close-range combat and can command spells freely.</value>
     <comment>legacy_id=1708</comment>
   </data>
   <data name="CharismaticCharacterThatCanCommandThe" xml:space="preserve">

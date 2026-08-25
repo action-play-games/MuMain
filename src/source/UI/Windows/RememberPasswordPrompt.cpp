@@ -26,7 +26,8 @@ bool CRememberPasswordMsgBoxLayout::SetLayout()
     if (pMsgBox == nullptr)
         return false;
 
-    if (!pMsgBox->Create(SEASON3B::MSGBOX_COMMON_TYPE_OKCANCEL))
+    constexpr float LoginPromptScale = 0.70f;
+    if (!pMsgBox->CreateScaled(SEASON3B::MSGBOX_COMMON_TYPE_OKCANCEL, LoginPromptScale))
         return false;
 
     pMsgBox->AddMsg(I18N::Game::LoginSavePasswordWarningTitle, CLRDW_YELLOW, SEASON3B::MSGBOX_FONT_BOLD);

@@ -16,16 +16,17 @@ All translation data lives in `src/Localization/` as standard ResX XML:
 
 ```
 src/Localization/
-  Editor.en.resx     Editor.de.resx     ...
-  Game.en.resx       Game.de.resx       ...
-  Dialog.en.resx     Dialog.de.resx     ...
+  Editor.en.resx     Editor.es.resx     Editor.pt-BR.resx
+  Game.en.resx       Game.es.resx       Game.pt-BR.resx
+  Dialog.en.resx     Dialog.es.resx     Dialog.pt-BR.resx
 ```
 
 Filename convention: `<Group>.<locale>.resx`.
 
 - **Group** is a freeform PascalCase name. It becomes the C++ namespace
   `I18N::<Group>` and ends up in `Generated/I18N/<Group>.{h,cpp}`.
-- **Locale** is a BCP-47-ish code (`en`, `de`, `pt`, `zh-TW`, ...). The default
+- **Locale** is a BCP-47 code. The Americas build supports `en`, `es`, and
+  `pt-BR`. The default
   locale is `en` and every group must ship that file; non-default locales are
   optional and fall back to `en` at runtime for any key they don't supply.
 
@@ -46,15 +47,15 @@ Example (`src/Localization/Game.en.resx`):
 </data>
 ```
 
-The matching German file uses the same `name=` keys with translated `<value>`s:
+The matching Spanish file uses the same `name=` keys with translated `<value>`s:
 
 ```xml
 <data name="Beep sound for whispering" xml:space="preserve">
-  <value>Piepton zum Flüstern</value>
+  <value>Sonido para susurros</value>
   <comment>legacy_id=387</comment>
 </data>
 <data name="Sound volume" xml:space="preserve">
-  <value>Soundlautstärke</value>
+  <value>Volumen del sonido</value>
 </data>
 ```
 
@@ -169,7 +170,7 @@ namespace I18N {
     int LocaleIndex(const char* locale) noexcept;
 
     // Returns the display name of `locale` in that locale's own language
-    // (e.g. "Deutsch" for "de"). Returns `locale` itself for codes the
+    // (e.g. "Español" for "es"). Returns `locale` itself for codes the
     // generator has no display name for.
     const char* GetLanguageDisplayName(const char* locale) noexcept;
 
@@ -191,6 +192,64 @@ The active locale is selected through the Option window's language dropdown
 `I18N::SetLocale(code)` and persists the choice via `GameConfig.UILocale`
 (the single source of truth for the active locale; on startup
 `GameLogic/Config/GameConfig` re-applies it).
+
+The same setting also selects the legacy `Eng`, `Spn`, or `Por` asset folder.
+Old `pt` configurations migrate to `pt-BR`, and unsupported locale values fall
+back to English. Official character-class names are intentionally English in
+all three locale files. This includes class names embedded in item names,
+equipment requirements and exclusive-skill descriptions; only the surrounding
+sentence is translated.
+
+### Legacy localized BMD assets
+
+The Season 6 `QuestWords_<language>.bmd` and `MoveReq_<language>.bmd` files are
+Windows-1252 assets, not UTF-8 files. Load them through
+`Data::Translation::LegacyText::ConvertWindows1252ToWide`; using the generic
+UTF-8 converter replaces Portuguese and Spanish characters such as `ç`, `ã`,
+`é` and `Í` with replacement glyphs. Network messages remain UTF-8 and must
+continue to use the existing UTF-8 conversion path.
+
+The decoder can preserve the bytes that are actually present in a BMD. It
+cannot reconstruct accents that were already exported as a literal ASCII `?`;
+those records require correction from an authoritative localization source.
+
+### Editing Portuguese legacy quest text
+
+Verified corrections for `Quest_por.bmd` and `QuestWords_por.bmd` live in
+`tools/LegacyQuestLocalization/portuguese-overrides.json`. Edit that JSON as
+UTF-8 in Visual Studio instead of editing the encrypted BMD files directly.
+Quest titles are UTF-8 and limited to 31 bytes plus a null terminator; quest
+dialogue is Windows-1252. Official character, NPC and proper names must remain
+unchanged.
+
+Run a validation-only preview first, then apply the validated overrides:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\LegacyQuestLocalization\Update-LegacyQuestLocalization.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\LegacyQuestLocalization\Update-LegacyQuestLocalization.ps1 -Apply
+```
+
+The updater rejects duplicate or unknown indices, invalid encoding, oversized
+text and structural corruption. It preserves every unlisted quest-word record
+byte-for-byte and does not create local backup copies. Git and the external
+ProjMU checkpoint provide recovery. A changed BMD still requires a clean build
+and an in-game review before approval.
+
+`CanonicalGameTermsValidator` in `tools/ResxGen` enforces this contract during
+every build. It checks the 17 official class-name resources and the legacy item
+tooltip resources that mention a class. For example, Portuguese may render
+`Habilidade específica de Dark Knight`, but it may not replace `Dark Knight`
+with a translated alias. A violation stops ResxGen with the locale, resource
+key and canonical term that must be restored.
+
+Item names follow the same canonical-name rule. The client always loads them
+from `Data/Local/Eng/Item_Eng.bmd`, regardless of the selected interface
+locale. Numeric item attributes are byte-identical in the English, Spanish and
+Portuguese catalogs; localized tooltip labels, requirements, options and
+messages continue to come from the selected locale. Reviewed repairs to the
+English catalog live in `tools/CanonicalItemNames/canonical-english-overrides.json`
+and are applied with `Update-CanonicalItemNames.ps1`; do not edit the encrypted
+BMD directly.
 
 `SetLocale` does three things:
 

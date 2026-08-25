@@ -8,9 +8,11 @@
 #include "Render/Textures/ZzzTexture.h"
 #include "Audio/DSPlaySound.h"
 #include "Data/GameConfig/GameConfig.h"
+#include "GameLogic/Quests/QuestMng.h"
 #include "Audio/AudioPlayer.h"
 #include <algorithm>
 #include <cstring>
+#include <array>
 #include "I18N/All.h"
 
 extern int m_MusicOnOff;
@@ -57,18 +59,8 @@ static int FindListedResolutionIndex(int width, int height)
 // them without per-frame UTF-8 -> wide conversions.
 static const struct { const char* code; const wchar_t* label; } s_Languages[] = {
     { "en",    L"English" },
-    // Non-ASCII characters use universal-character-name escapes so MSVC reads
-    // the wide-string literals correctly regardless of source charset.
-    { "de",    L"Deutsch" },
-    { "es",    L"Espa\u00f1ol" },                                                  // Español
-    { "id",    L"Bahasa Indonesia" },
-    { "ja",    L"\u65E5\u672C\u8A9E" },                                       // 日本語
-    { "pl",    L"Polski" },
-    { "pt",    L"Portugu\u00eas" },                                                // Português
-    { "ru",    L"\u0420\u0443\u0441\u0441\u043a\u0438\u0439" },                   // Русский
-    { "tl",    L"Tagalog" },
-    { "uk",    L"\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430" }, // Українська
-    { "zh-TW", L"\u7e41\u9ad4\u4e2d\u6587" },                                      // 繁體中文
+    { "es",    L"Espa\u00f1ol" },
+    { "pt-BR", L"Portugu\u00eas (Brasil)" },
 };
 static const int s_NumLanguages = sizeof(s_Languages) / sizeof(s_Languages[0]);
 
@@ -125,6 +117,66 @@ static const wchar_t* const* GetFontLabels()
 
 namespace
 {
+    struct KeyBindingRow
+    {
+        KeyBindingAction action;
+        const wchar_t* label;
+    };
+
+    constexpr std::array<KeyBindingRow, static_cast<size_t>(KeyBindingAction::Count)> KEY_BINDING_ROWS = {{
+        { KeyBindingAction::Potion1, L"Quick item 1" },
+        { KeyBindingAction::Potion2, L"Quick item 2" },
+        { KeyBindingAction::Potion3, L"Quick item 3" },
+        { KeyBindingAction::Potion4, L"Quick item 4" },
+        { KeyBindingAction::Chat, L"Chat" },
+        { KeyBindingAction::Friends, L"Friends" },
+        { KeyBindingAction::Inventory, L"Inventory" },
+        { KeyBindingAction::Character, L"Character" },
+        { KeyBindingAction::Quest, L"Quest" },
+        { KeyBindingAction::Party, L"Party" },
+        { KeyBindingAction::Guild, L"Guild" },
+        { KeyBindingAction::MasterLevel, L"Master level" },
+        { KeyBindingAction::WindowMenu, L"Window menu" },
+        { KeyBindingAction::Command, L"Command" },
+        { KeyBindingAction::Help, L"Help" },
+        { KeyBindingAction::ChatCommands, L"Chat commands" },
+        { KeyBindingAction::MoveMap, L"Move map" },
+        { KeyBindingAction::MiniMap, L"Mini map" },
+        { KeyBindingAction::CashShop, L"Cash shop" },
+        { KeyBindingAction::GensRanking, L"Gens ranking" },
+        { KeyBindingAction::MuHelper, L"MU Helper" },
+    }};
+
+    constexpr int KEY_BINDINGS_PER_PAGE = 8;
+    constexpr int KEY_BINDING_ROW_Y = 79;
+    constexpr int KEY_BINDING_ROW_HEIGHT = 31;
+    constexpr int KEY_BINDING_PAGE_COUNT =
+        (static_cast<int>(KEY_BINDING_ROWS.size()) + KEY_BINDINGS_PER_PAGE - 1) / KEY_BINDINGS_PER_PAGE;
+
+    std::wstring GetVirtualKeyLabel(int virtualKey)
+    {
+        if ((virtualKey >= 'A' && virtualKey <= 'Z') || (virtualKey >= '0' && virtualKey <= '9'))
+            return std::wstring(1, static_cast<wchar_t>(virtualKey));
+        if (virtualKey >= VK_F1 && virtualKey <= VK_F12)
+            return L"F" + std::to_wstring(virtualKey - VK_F1 + 1);
+        switch (virtualKey)
+        {
+        case VK_RETURN: return L"Enter";
+        case VK_TAB: return L"Tab";
+        case VK_HOME: return L"Home";
+        case VK_END: return L"End";
+        case VK_INSERT: return L"Insert";
+        case VK_DELETE: return L"Delete";
+        case VK_PRIOR: return L"Page Up";
+        case VK_NEXT: return L"Page Down";
+        case VK_UP: return L"Up";
+        case VK_DOWN: return L"Down";
+        case VK_LEFT: return L"Left";
+        case VK_RIGHT: return L"Right";
+        default: return L"?";
+        }
+    }
+
     // Volume levels are integers 0..MAX_VOLUME; the slider track is SLIDER_WIDTH pixels wide.
     constexpr int MAX_VOLUME = 10;
     constexpr int SLIDER_WIDTH = 124;        // pixels
@@ -289,6 +341,21 @@ void SEASON3B::CNewUIOptionWindow::SetPos(int x, int y)
 
 bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
 {
+    if (HandlePageTabs())
+        return false;
+
+    if (m_bKeyBindingsPage)
+    {
+        if (m_BtnClose.UpdateMouseEvent())
+        {
+            g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
+            return false;
+        }
+        if (HandleKeyBindingMouse())
+            return false;
+        return !CheckMouseIn(m_Pos.x, m_Pos.y, 190, 419);
+    }
+
     // A combo selects on mouse-PRESS and closes its dropdown there and then; the
     // mouse is still held. The Close button fires on RELEASE-over-button, so a
     // press on a dropdown row that happens to sit over Close would pick the item
@@ -375,6 +442,75 @@ bool SEASON3B::CNewUIOptionWindow::UpdateMouseEvent()
         return false;
 
     return true;
+}
+
+bool SEASON3B::CNewUIOptionWindow::HandlePageTabs()
+{
+    if (!SEASON3B::IsPress(VK_LBUTTON))
+        return false;
+
+    if (CheckMouseIn(m_Pos.x + 20, m_Pos.y + 24, 70, 18))
+    {
+        m_bKeyBindingsPage = false;
+        m_iCapturingBinding = -1;
+        return true;
+    }
+    if (CheckMouseIn(m_Pos.x + 100, m_Pos.y + 24, 70, 18))
+    {
+        m_bKeyBindingsPage = true;
+        m_iCapturingBinding = -1;
+        return true;
+    }
+    return false;
+}
+
+bool SEASON3B::CNewUIOptionWindow::HandleKeyBindingMouse()
+{
+    if (MouseWheel != 0)
+    {
+        m_iKeyBindingPage += (MouseWheel < 0) ? 1 : -1;
+        m_iKeyBindingPage = std::clamp(m_iKeyBindingPage, 0, KEY_BINDING_PAGE_COUNT - 1);
+        MouseWheel = 0;
+        return true;
+    }
+
+    if (!SEASON3B::IsPress(VK_LBUTTON))
+        return false;
+
+    const int pageStart = m_iKeyBindingPage * KEY_BINDINGS_PER_PAGE;
+    for (int row = 0; row < KEY_BINDINGS_PER_PAGE; ++row)
+    {
+        const int index = pageStart + row;
+        if (index >= static_cast<int>(KEY_BINDING_ROWS.size()))
+            break;
+        if (CheckMouseIn(m_Pos.x + 18, m_Pos.y + KEY_BINDING_ROW_Y + row * KEY_BINDING_ROW_HEIGHT, 154, 24))
+        {
+            m_iCapturingBinding = index;
+            m_KeyBindingStatus = L"Press a new key";
+            return true;
+        }
+    }
+
+    if (CheckMouseIn(m_Pos.x + 18, m_Pos.y + 333, 40, 20))
+    {
+        m_iKeyBindingPage = std::max(0, m_iKeyBindingPage - 1);
+        return true;
+    }
+    if (CheckMouseIn(m_Pos.x + 132, m_Pos.y + 333, 40, 20))
+    {
+        m_iKeyBindingPage = std::min(KEY_BINDING_PAGE_COUNT - 1, m_iKeyBindingPage + 1);
+        return true;
+    }
+    if (CheckMouseIn(m_Pos.x + 45, m_Pos.y + 359, 100, 20))
+    {
+        GameConfig::GetInstance().ResetKeyBindingsToDefaults();
+        GameConfig::GetInstance().Save();
+        g_pMainFrame->RefreshButtonTooltips();
+        m_iCapturingBinding = -1;
+        m_KeyBindingStatus = L"Defaults restored";
+        return true;
+    }
+    return false;
 }
 
 void SEASON3B::CNewUIOptionWindow::HandleCheckboxInputs()
@@ -482,6 +618,8 @@ bool SEASON3B::CNewUIOptionWindow::UpdateKeyEvent()
 {
     if (g_pNewUISystem->IsVisible(SEASON3B::INTERFACE_OPTION) == true)
     {
+        if (m_bKeyBindingsPage && HandleKeyBindingKey())
+            return false;
         if (SEASON3B::IsPress(VK_ESCAPE) == true)
         {
             g_pNewUISystem->Hide(SEASON3B::INTERFACE_OPTION);
@@ -491,6 +629,53 @@ bool SEASON3B::CNewUIOptionWindow::UpdateKeyEvent()
     }
 
     return true;
+}
+
+bool SEASON3B::CNewUIOptionWindow::HandleKeyBindingKey()
+{
+    if (m_iCapturingBinding < 0)
+        return false;
+    if (SEASON3B::IsPress(VK_ESCAPE))
+    {
+        m_iCapturingBinding = -1;
+        m_KeyBindingStatus = L"Change cancelled";
+        return true;
+    }
+
+    const int virtualKey = GetPressedBindingKey();
+    if (virtualKey == 0)
+        return true;
+
+    const KeyBindingAction action = KEY_BINDING_ROWS[m_iCapturingBinding].action;
+    GameConfig& config = GameConfig::GetInstance();
+    if (!config.TrySetKeyBinding(action, virtualKey))
+    {
+        m_KeyBindingStatus = L"Key reserved or already assigned";
+        return true;
+    }
+
+    config.Save();
+    g_pMainFrame->RefreshButtonTooltips();
+    m_iCapturingBinding = -1;
+    m_KeyBindingStatus = L"Shortcut saved";
+    return true;
+}
+
+int SEASON3B::CNewUIOptionWindow::GetPressedBindingKey() const
+{
+    for (int key = '0'; key <= '9'; ++key)
+        if (SEASON3B::IsPress(key)) return key;
+    for (int key = 'A'; key <= 'Z'; ++key)
+        if (SEASON3B::IsPress(key)) return key;
+    for (int key = VK_F1; key <= VK_F12; ++key)
+        if (SEASON3B::IsPress(key)) return key;
+    constexpr int otherKeys[] = {
+        VK_RETURN, VK_TAB, VK_HOME, VK_END, VK_INSERT, VK_DELETE,
+        VK_PRIOR, VK_NEXT, VK_UP, VK_DOWN, VK_LEFT, VK_RIGHT,
+    };
+    for (const int key : otherKeys)
+        if (SEASON3B::IsPress(key)) return key;
+    return 0;
 }
 
 bool SEASON3B::CNewUIOptionWindow::Update()
@@ -533,6 +718,8 @@ void SEASON3B::CNewUIOptionWindow::OpenningProcess()
     m_FontCombo.SetSelectedIndex(m_iFontIndex);
     m_FontCombo.Close();
     m_bWindowedMode = (g_bUseWindowMode == TRUE);
+    m_iCapturingBinding = -1;
+    m_KeyBindingStatus.clear();
 }
 
 void SEASON3B::CNewUIOptionWindow::ClosingProcess()
@@ -540,6 +727,7 @@ void SEASON3B::CNewUIOptionWindow::ClosingProcess()
     m_ResolutionCombo.Close();
     m_LanguageCombo.Close();
     m_FontCombo.Close();
+    m_iCapturingBinding = -1;
 }
 
 void SEASON3B::CNewUIOptionWindow::LoadImages()
@@ -597,6 +785,9 @@ void SEASON3B::CNewUIOptionWindow::RenderFrame()
     }
     RenderImage(IMAGE_OPTION_FRAME_DOWN, x, y, 190.f, 45.f);
 
+    if (m_bKeyBindingsPage)
+        return;
+
     y = m_Pos.y + 60.f;
     RenderImage(IMAGE_OPTION_LINE, x + 18, y, 154.f, 2.f);     // after auto attack
     y += 22.f;
@@ -617,6 +808,13 @@ void SEASON3B::CNewUIOptionWindow::RenderFrame()
 
 void SEASON3B::CNewUIOptionWindow::RenderContents()
 {
+    RenderPageTabs();
+    if (m_bKeyBindingsPage)
+    {
+        RenderKeyBindings();
+        return;
+    }
+
     float x, y;
     x = m_Pos.x + 20.f;
     y = m_Pos.y + 46.f;
@@ -663,9 +861,63 @@ void SEASON3B::CNewUIOptionWindow::RenderContents()
     g_pRenderText->RenderText(m_Pos.x + 40, m_Pos.y + 361, I18N::Game::WindowedMode);
 }
 
+void SEASON3B::CNewUIOptionWindow::RenderPageTabs()
+{
+    g_pRenderText->SetFont(g_hFontBold);
+    g_pRenderText->SetBgColor(0);
+    g_pRenderText->SetTextColor(m_bKeyBindingsPage ? 150 : 255, m_bKeyBindingsPage ? 185 : 220, 255, 255);
+    g_pRenderText->RenderText(m_Pos.x + 20, m_Pos.y + 27, L"General", 70, 0, RT3_SORT_CENTER);
+    g_pRenderText->SetTextColor(m_bKeyBindingsPage ? 255 : 150, m_bKeyBindingsPage ? 220 : 185, 255, 255);
+    g_pRenderText->RenderText(m_Pos.x + 100, m_Pos.y + 27, L"Controls", 70, 0, RT3_SORT_CENTER);
+}
+
+void SEASON3B::CNewUIOptionWindow::RenderKeyBindings()
+{
+    g_pRenderText->SetBgColor(0);
+    g_pRenderText->SetFont(g_hFont);
+    g_pRenderText->SetTextColor(210, 220, 235, 255);
+    g_pRenderText->RenderText(m_Pos.x + 18, m_Pos.y + 50, L"Movement: W  A  S  D (fixed)", 154, 0, RT3_SORT_CENTER);
+
+    const int pageStart = m_iKeyBindingPage * KEY_BINDINGS_PER_PAGE;
+    for (int row = 0; row < KEY_BINDINGS_PER_PAGE; ++row)
+    {
+        const int index = pageStart + row;
+        if (index >= static_cast<int>(KEY_BINDING_ROWS.size()))
+            break;
+        const int y = m_Pos.y + KEY_BINDING_ROW_Y + row * KEY_BINDING_ROW_HEIGHT;
+        glColor4f(index == m_iCapturingBinding ? 0.18f : 0.05f, 0.16f, 0.24f, 0.85f);
+        RenderColor(m_Pos.x + 18, y, 154.f, 24.f);
+        EndRenderColor();
+        g_pRenderText->SetTextColor(230, 230, 230, 255);
+        g_pRenderText->RenderText(m_Pos.x + 24, y + 7, KEY_BINDING_ROWS[index].label);
+        const std::wstring keyLabel = index == m_iCapturingBinding
+            ? L"..."
+            : GetVirtualKeyLabel(GameConfig::GetInstance().GetKeyBinding(KEY_BINDING_ROWS[index].action));
+        g_pRenderText->SetTextColor(120, 200, 255, 255);
+        g_pRenderText->RenderText(m_Pos.x + 116, y + 7, keyLabel.c_str(), 48, 0, RT3_SORT_CENTER);
+    }
+
+    g_pRenderText->SetTextColor(170, 200, 230, 255);
+    g_pRenderText->RenderText(m_Pos.x + 18, m_Pos.y + 337, L"< Prev", 40, 0, RT3_SORT_CENTER);
+    g_pRenderText->RenderText(m_Pos.x + 75, m_Pos.y + 337,
+        (std::to_wstring(m_iKeyBindingPage + 1) + L" / " + std::to_wstring(KEY_BINDING_PAGE_COUNT)).c_str(),
+        40, 0, RT3_SORT_CENTER);
+    g_pRenderText->RenderText(m_Pos.x + 132, m_Pos.y + 337, L"Next >", 40, 0, RT3_SORT_CENTER);
+    g_pRenderText->SetTextColor(230, 200, 120, 255);
+    g_pRenderText->RenderText(m_Pos.x + 45, m_Pos.y + 363, L"Restore defaults", 100, 0, RT3_SORT_CENTER);
+    if (!m_KeyBindingStatus.empty())
+    {
+        g_pRenderText->SetTextColor(220, 220, 220, 255);
+        g_pRenderText->RenderText(m_Pos.x + 18, m_Pos.y + 65, m_KeyBindingStatus.c_str(), 154, 0, RT3_SORT_CENTER);
+    }
+}
+
 void SEASON3B::CNewUIOptionWindow::RenderButtons()
 {
     m_BtnClose.Render();
+
+    if (m_bKeyBindingsPage)
+        return;
 
     if (m_bAutoAttack)
     {
@@ -841,6 +1093,13 @@ void SEASON3B::CNewUIOptionWindow::ApplyLanguage()
 
     I18N::SetLocale(code);
     GameConfig::GetInstance().SetUILocale(wide);
+    g_strSelectedML = GameConfig::GetInstance().GetLanguageSelection();
+    g_QuestMng.ReloadLocalizedQuestWords();
+
+    if (g_pNewUISystem)
+    {
+        g_pNewUISystem->GetUI_NewNPCDialogue()->RefreshLocalizedContent();
+    }
     GameConfig::GetInstance().Save();
 }
 

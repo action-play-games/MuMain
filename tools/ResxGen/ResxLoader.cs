@@ -101,6 +101,7 @@ internal static class ResxLoader
         }
 
         WarnForKeysMissingFromDefault(groupName, perLocale, defaultEntries);
+        CanonicalGameTermsValidator.Validate(groupName, perLocale);
 
         var locales = SortLocales(perLocale.Keys);
         var entries = BuildEntries(groupName, defaultEntries, perLocale);

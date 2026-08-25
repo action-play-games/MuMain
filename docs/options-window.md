@@ -29,6 +29,8 @@ What was added on top of that:
   the window on the display. Fullscreen picks the closest real display mode
   (or borderless desktop when nothing matches), and the combo and
   `config.ini` record the mode that actually resulted, not the one requested.
+- **Language and video choices survive client updates.** The local runtime
+  `config.ini` is preserved when ProjMU publishes a new client build.
 
 ## What it stores in `config.ini`
 
@@ -41,13 +43,37 @@ window writes to these sections:
 - `[Login]` - language, and the remembered-credential keys (`RememberMe`,
   `SavePassword`, `EncryptedUsername`, `EncryptedPassword`); see
   "Remembering login credentials" below.
+- `[UI]` - the interface locale (`en`, `es`, or `pt-BR`) and font. The locale
+  is synchronized with the legacy English/Spanish/Portuguese asset selection.
 - `[ConnectionSettings]`
-- `[Camera]` - orbital wheel-zoom radius (`Zoom`). **New in this PR**, the
-  only key the camera rework added.
+- `[Camera]` - gameplay camera radius (`Zoom`) and persisted orbital
+  orientation (`Yaw` and `Pitch`). Zoom uses `-`/`+`; the mouse wheel rotates
+  the orbital camera.
 
 Missing keys fall back to compile-time defaults from
 `src/source/Data/GameConfig/GameConfigConstants.h`. If `config.ini` doesn't exist,
 it's created the first time anything calls `Save()`.
+
+The supported interface languages for the Americas build are English,
+Español, and Português (Brasil). Official character-class names remain in
+English in every language (for example, `Dark Knight` and `Magic Gladiator`).
+
+## Controls and quick items
+
+Movement uses the fixed `W`, `A`, `S`, and `D` keys. The four quick-item keys
+are configurable and control four independent item slots. A new or unassigned
+slot remains empty: buying, collecting, or moving a potion into the inventory
+never assigns it automatically. The default quick-item keys are `Q`, `E`, `R`,
+and `F`; Friends moves from `F` to `N`. To assign an item, pick the consumable
+up with the mouse in the inventory and drop it on the desired HUD quick-item
+slot. No keyboard modifier is required. Legacy
+characters whose four item slots were stored as an uninitialized zero-filled
+configuration are migrated to four empty slots when they enter the game, even
+if obsolete item-level bytes are still present. Each slot resolves only the
+exact assigned item type and level; healing, mana, ale, and portal items never
+substitute for one another. An untouched legacy local layout using exactly
+`Z/X/C/V` with Friends on `F` migrates once to `Q/E/R/F` with Friends on `N`;
+custom layouts are preserved.
 
 ## Remembering login credentials
 

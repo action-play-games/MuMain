@@ -226,6 +226,10 @@ inline constexpr ENUMTYPE operator ~ (ENUMTYPE a) { using T = std::underlying_ty
 #define VK_F10       0x79
 #define VK_F11       0x7A
 #define VK_F12       0x7B
+#define VK_ADD       0x6B
+#define VK_SUBTRACT  0x6D
+#define VK_OEM_PLUS  0xBB
+#define VK_OEM_MINUS 0xBD
 
 // Window messages (winuser.h). App-defined WM_USER+n messages live elsewhere.
 #define WM_USER          0x0400
