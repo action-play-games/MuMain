@@ -51,6 +51,14 @@ public:
     virtual void ResetView() {}
 
     /**
+     * @brief Adjusts the player-controlled zoom by discrete steps.
+     *
+     * Negative values move the camera closer; positive values move it
+     * farther away. Cameras without player zoom may keep the default no-op.
+     */
+    virtual void AdjustZoom(int steps) {}
+
+    /**
      * @brief Gets human-readable camera name
      */
     virtual const char* GetName() const = 0;

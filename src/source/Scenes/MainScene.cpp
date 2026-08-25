@@ -634,21 +634,24 @@ bool RenderMainScene()
     // Per-camera fog default: Orbital uses fog (noticeable at longer view distances),
     // Default camera's fog zone sits at/beyond its far clip and reads as visual noise,
     // so fog is off by default for Default. DevEditor can override either below.
-    if (ICamera* active = CameraManager::Instance().GetActiveCamera())
+    const CameraMode cameraMode = CameraManager::Instance().GetCurrentMode();
+    switch (cameraMode)
     {
-        const char* name = active->GetName();
-        if (strcmp(name, "Default") == 0)       FogEnable = false;
-        else if (strcmp(name, "Orbital") == 0)  FogEnable = true;
+    case CameraMode::Default:
+        FogEnable = false;
+        break;
+    case CameraMode::Orbital:
+        FogEnable = true;
+        break;
+    default:
+        break;
     }
 
 #ifdef _EDITOR
     // DevEditor override: allow forcing fog on/off for debugging.
-    if (ICamera* active = CameraManager::Instance().GetActiveCamera())
-    {
-        const char* name = active->GetName();
-        if (DevEditor_IsCameraFogOverrideEnabled(name))
-            FogEnable = DevEditor_GetCameraFogOverrideValue(name);
-    }
+    const char* cameraName = CameraModeToString(cameraMode);
+    if (DevEditor_IsCameraFogOverrideEnabled(cameraName))
+        FogEnable = DevEditor_GetCameraFogOverrideValue(cameraName);
 #endif
 
     vec3_t cameraPos;
@@ -675,7 +678,6 @@ bool RenderMainScene()
 
 #ifdef _EDITOR
     // Render spectated camera frustum wireframe when in FreeFly mode
-    CameraMode cameraMode = CameraManager::Instance().GetCurrentMode();
     if (cameraMode == CameraMode::FreeFly)
     {
         ICamera* spectated = CameraManager::Instance().GetSpectatedCamera();

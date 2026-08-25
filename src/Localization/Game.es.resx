@@ -81,35 +81,35 @@
     <comment>legacy_id=19</comment>
   </data>
   <data name="Dark Wizard" xml:space="preserve">
-    <value>Mago Oscuro</value>
+    <value>Dark Wizard</value>
     <comment>legacy_id=20</comment>
   </data>
   <data name="Dark Knight" xml:space="preserve">
-    <value>caballero oscuro</value>
+    <value>Dark Knight</value>
     <comment>legacy_id=21</comment>
   </data>
   <data name="Elf" xml:space="preserve">
-    <value>Duende</value>
+    <value>Elf</value>
     <comment>legacy_id=22</comment>
   </data>
   <data name="Magic Gladiator" xml:space="preserve">
-    <value>Gladiador mágico</value>
+    <value>Magic Gladiator</value>
     <comment>legacy_id=23</comment>
   </data>
   <data name="Dark Lord" xml:space="preserve">
-    <value>señor oscuro</value>
+    <value>Dark Lord</value>
     <comment>legacy_id=24</comment>
   </data>
   <data name="Soul Master" xml:space="preserve">
-    <value>Maestro del alma</value>
+    <value>Soul Master</value>
     <comment>legacy_id=25</comment>
   </data>
   <data name="Blade Knight" xml:space="preserve">
-    <value>Caballero de la espada</value>
+    <value>Blade Knight</value>
     <comment>legacy_id=26</comment>
   </data>
   <data name="Muse Elf" xml:space="preserve">
-    <value>Musa elfa</value>
+    <value>Muse Elf</value>
     <comment>legacy_id=27</comment>
   </data>
   <data name="Reserve : Job" xml:space="preserve">
@@ -465,7 +465,7 @@
     <comment>legacy_id=116</comment>
   </data>
   <data name="Heart of Dark Lord" xml:space="preserve">
-    <value>Corazón del Señor Oscuro</value>
+    <value>Corazón de Dark Lord</value>
     <comment>legacy_id=117</comment>
   </data>
   <data name="Moon Cookie" xml:space="preserve">
@@ -728,7 +728,7 @@
     <comment>legacy_id=178</comment>
   </data>
   <data name="Knight specific skill" xml:space="preserve">
-    <value>Habilidad específica del caballero</value>
+    <value>Habilidad específica de Dark Knight</value>
     <comment>legacy_id=179</comment>
   </data>
   <data name="Guild" xml:space="preserve">
@@ -1068,7 +1068,7 @@
     <comment>legacy_id=265</comment>
   </data>
   <data name="Storage fee" xml:space="preserve">
-    <value>Tarifa de almacenamiento</value>
+    <value>Tarifa</value>
     <comment>legacy_id=266</comment>
   </data>
   <data name="Whisper function is now off" xml:space="preserve">
@@ -2762,7 +2762,7 @@
     <comment>legacy_id=728</comment>
   </data>
   <data name="LorenIsTheNameOfA" xml:space="preserve">
-    <value>Loren es el nombre de un reino de maestros avanzados de la espada y hogar de muchos Caballeros Oscuros de renombre.</value>
+    <value>Loren es el nombre de un reino de maestros avanzados de la espada y hogar de muchos Dark Knights de renombre.</value>
     <comment>legacy_id=729</comment>
   </data>
   <data name="Quest Item" xml:space="preserve">
@@ -4478,7 +4478,7 @@
     <comment>legacy_id=1200</comment>
   </data>
   <data name="Dark Lord exclusive skill" xml:space="preserve">
-    <value>Habilidad exclusiva del Señor Oscuro</value>
+    <value>Habilidad exclusiva de Dark Lord</value>
     <comment>legacy_id=1201</comment>
   </data>
   <data name="%s what is your command?" xml:space="preserve">
@@ -4638,7 +4638,7 @@
     <comment>legacy_id=1241</comment>
   </data>
   <data name="Magic Gladiator, Dark lord" xml:space="preserve">
-    <value>Gladiador Mágico, Señor Oscuro</value>
+    <value>Magic Gladiator, Dark Lord</value>
     <comment>legacy_id=1242</comment>
   </data>
   <data name="Character that can't be created" xml:space="preserve">
@@ -6218,15 +6218,15 @@
     <comment>legacy_id=1667</comment>
   </data>
   <data name="Blade Master" xml:space="preserve">
-    <value>Maestro de la espada</value>
+    <value>Blade Master</value>
     <comment>legacy_id=1668</comment>
   </data>
   <data name="Grand Master" xml:space="preserve">
-    <value>Gran Maestro</value>
+    <value>Grand Master</value>
     <comment>legacy_id=1669</comment>
   </data>
   <data name="High Elf" xml:space="preserve">
-    <value>Alto Elfo</value>
+    <value>High Elf</value>
     <comment>legacy_id=1670</comment>
   </data>
   <data name="Dual Master" xml:space="preserve">
@@ -6234,7 +6234,7 @@
     <comment>legacy_id=1671</comment>
   </data>
   <data name="Lord Emperor" xml:space="preserve">
-    <value>Señor Emperador</value>
+    <value>Lord Emperor</value>
     <comment>legacy_id=1672</comment>
   </data>
   <data name="Return's the enemy's attack power in %d%%" xml:space="preserve">
@@ -6294,15 +6294,15 @@
     <comment>legacy_id=1686</comment>
   </data>
   <data name="Summoner" xml:space="preserve">
-    <value>Invocador</value>
+    <value>Summoner</value>
     <comment>legacy_id=1687</comment>
   </data>
   <data name="Bloody Summoner" xml:space="preserve">
-    <value>Invocador sangriento</value>
+    <value>Bloody Summoner</value>
     <comment>legacy_id=1688</comment>
   </data>
   <data name="Dimension Master" xml:space="preserve">
-    <value>Maestro de dimensiones</value>
+    <value>Dimension Master</value>
     <comment>legacy_id=1689</comment>
   </data>
   <data name="StrongMentalityAndExcellentInsightCreates" xml:space="preserve">
@@ -6378,7 +6378,7 @@
     <comment>legacy_id=1707</comment>
   </data>
   <data name="ComplexCharacterThatHasACharacteristics" xml:space="preserve">
-    <value>Personaje complejo que tiene características del Caballero Oscuro y del Mago Oscuro. Domina el combate a corta distancia y puede comandar hechizos libremente.</value>
+    <value>Personaje complejo que tiene características de Dark Knight y Dark Wizard. Domina el combate a corta distancia y puede comandar hechizos libremente.</value>
     <comment>legacy_id=1708</comment>
   </data>
   <data name="CharismaticCharacterThatCanCommandThe" xml:space="preserve">
@@ -7242,7 +7242,7 @@
     <comment>legacy_id=1958</comment>
   </data>
   <data name="Only the Elf can be a guardian to give power to the Wolf statue!" xml:space="preserve">
-    <value>¡Solo el Elfo puede ser el guardián que le dé poder a la estatua del Lobo!</value>
+    <value>¡Solo la clase Elf puede ser la guardiana que le dé poder a la estatua del Lobo!</value>
     <comment>legacy_id=1959</comment>
   </data>
   <data name="You have to protect elves when the contract is being made!" xml:space="preserve">
@@ -9598,7 +9598,7 @@
     <comment>legacy_id=2733</comment>
   </data>
   <data name="Talisman of Wings of Elf" xml:space="preserve">
-    <value>Talismán de Alas de Elfo</value>
+    <value>Talismán de Wings of Elf</value>
     <comment>legacy_id=2734</comment>
   </data>
   <data name="Talisman of Wing of Curse" xml:space="preserve">
@@ -10878,7 +10878,7 @@
     <comment>legacy_id=3113</comment>
   </data>
   <data name="Dark Lord use only." xml:space="preserve">
-    <value>Sólo para uso del Señor Oscuro.</value>
+    <value>Solo Dark Lord puede usarlo.</value>
     <comment>legacy_id=3115</comment>
   </data>
   <data name="You can enter to Gold Channel." xml:space="preserve">
@@ -11018,11 +11018,11 @@
     <comment>legacy_id=3149</comment>
   </data>
   <data name="Rage Fighter" xml:space="preserve">
-    <value>Luchador de ira</value>
+    <value>Rage Fighter</value>
     <comment>legacy_id=3150</comment>
   </data>
   <data name="Fist Master" xml:space="preserve">
-    <value>Maestro del puño</value>
+    <value>Fist Master</value>
     <comment>legacy_id=3151</comment>
   </data>
   <data name="LegitimateBearersOfTheKarutanRoyal" xml:space="preserve">
@@ -11230,7 +11230,7 @@
     <comment>legacy_id=3294</comment>
   </data>
   <data name="If you are a Dark Wizard, exclusive item" xml:space="preserve">
-    <value>Si eres un Mago Oscuro, artículo exclusivo.</value>
+    <value>Si eres Dark Wizard, artículo exclusivo.</value>
     <comment>legacy_id=3295</comment>
   </data>
   <data name="for Dark Wizard will be created." xml:space="preserve">

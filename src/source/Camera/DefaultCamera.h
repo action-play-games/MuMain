@@ -26,6 +26,7 @@ public:
     void OnActivate(const CameraState& previousState) override;
     void OnDeactivate() override;
     void ResetView() override;
+    void AdjustZoom(int steps) override;
     const char* GetName() const override { return "Default"; }
 
     // Phase 5: Scene-specific reset
@@ -87,7 +88,7 @@ private:
     // cutscene direction mode temporarily overrides g_shCameraLevel via
     // CDirection::GetCameraPosition().
     int  m_PlayerZoomLevel = 3;
-    void HandleWheelZoom();
+    void ConsumeMouseWheel();
 
     // These are direct copies of the static functions from CameraUtility.cpp
     // We're NOT refactoring them yet - just moving them as-is

@@ -636,43 +636,6 @@ bool CNewUIMyInventory::UpdateKeyEvent()
         return true;
     }
 
-    if (IsRepeat(VK_CONTROL))
-    {
-        int iHotKey = -1;
-        if (IsPress('Q'))
-        {
-            iHotKey = HOTKEY_Q;
-        }
-        else if (IsPress('W'))
-        {
-            iHotKey = HOTKEY_W;
-        }
-        else if (IsPress('E'))
-        {
-            iHotKey = HOTKEY_E;
-        }
-        else if (IsPress('R'))
-        {
-            iHotKey = HOTKEY_R;
-        }
-
-        if (iHotKey != -1)
-        {
-            const ITEM* pItem = m_pNewInventoryCtrl->FindItemAtPt(MouseX, MouseY);
-            if (pItem == nullptr)
-            {
-                return false;
-            }
-
-            if (CanRegisterItemHotKey(pItem->Type) == true)
-            {
-                const int iItemLevel = pItem->Level;
-                g_pMainFrame->SetItemHotKey(iHotKey, pItem->Type, iItemLevel);
-                return false;
-            }
-        }
-    }
-
     return true;
 }
 

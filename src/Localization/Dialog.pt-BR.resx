@@ -940,4 +940,7 @@
     <value>Termine de contar a história</value>
     <comment>legacy_id=2740</comment>
   </data>
+  <data name="Shadow Phantom accept quest" xml:space="preserve">
+    <value>Aceitar uma Quest?</value>
+  </data>
 </root>

@@ -30,6 +30,7 @@
 #include "Network/Server/ServerListManager.h"
 #include "GameLogic/Social/MonkSystem.h"
 #include "Data/DataHandler/SkillData/SkillDataHandler.h"
+#include "Data/Translation/CanonicalGameData.h"
 
 #include "Data/DataHandler/ItemData/ItemDataHandler.h"
 #include "Network/Server/SocketSystem.h"
@@ -5595,13 +5596,19 @@ void OpenBasicData(HDC hDC)
     // GameLogic::Quests::Dialog::GetEntry, so there is nothing to load at
     // runtime any more.
 
-    mu_swprintf(Text, L"Data\\Local\\%ls\\Item_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+    // Item names are canonical game identifiers, just like NPC and class
+    // names. Always load the English catalog. The remaining item tooltip,
+    // requirement and option text continues to use the selected UI locale.
+    wcscpy_s(Text, _countof(Text), Data::Translation::CanonicalGameData::ItemCatalogPath);
     g_ItemDataHandler.Load(Text);
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\movereq_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());
     SEASON3B::CMoveCommandData::OpenMoveReqScript(Text);
 
-    mu_swprintf(Text, L"Data\\Local\\%ls\\NpcName_%ls.txt", g_strSelectedML.c_str(), g_strSelectedML.c_str());
+    // NPC and monster names are canonical game identifiers. Keep them in the
+    // original English regardless of the selected UI language; only dialogue,
+    // quest and explanatory text follows the player's locale.
+    wcscpy_s(Text, _countof(Text), Data::Translation::CanonicalGameData::NpcNameCatalogPath);
     OpenMonsterScript(Text);
 
     mu_swprintf(Text, L"Data\\Local\\%ls\\Quest_%ls.bmd", g_strSelectedML.c_str(), g_strSelectedML.c_str());

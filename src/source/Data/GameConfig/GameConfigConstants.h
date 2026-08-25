@@ -10,6 +10,7 @@ namespace CfgSections
     inline constexpr wchar_t CfgSectionConnectionSettings[] = L"CONNECTION SETTINGS";
     inline constexpr wchar_t CfgSectionCamera[] = L"Camera";
     inline constexpr wchar_t CfgSectionRender[] = L"Render";
+    inline constexpr wchar_t CfgSectionKeyBindings[] = L"KeyBindings";
 }
 
 namespace CfgKeys
@@ -48,6 +49,32 @@ namespace CfgKeys
     // (default) tries the highest of {4.5, 4.3, 3.3} the driver will grant. Rollback path for a
     // driver that mishandles the descending attempt loop.
     inline constexpr wchar_t CfgKeyMaxGLVersion[] = L"MaxGLVersion";
+    inline constexpr wchar_t CfgKeyCameraYaw[] = L"Yaw";
+    inline constexpr wchar_t CfgKeyCameraPitch[] = L"Pitch";
+
+    // Local, per-computer shortcuts.  The values are Windows virtual-key codes
+    // so they can be read without depending on a particular keyboard layout.
+    inline constexpr wchar_t CfgKeyPotion1[] = L"Potion1";
+    inline constexpr wchar_t CfgKeyPotion2[] = L"Potion2";
+    inline constexpr wchar_t CfgKeyPotion3[] = L"Potion3";
+    inline constexpr wchar_t CfgKeyPotion4[] = L"Potion4";
+    inline constexpr wchar_t CfgKeyChat[] = L"Chat";
+    inline constexpr wchar_t CfgKeyFriends[] = L"Friends";
+    inline constexpr wchar_t CfgKeyInventory[] = L"Inventory";
+    inline constexpr wchar_t CfgKeyCharacter[] = L"Character";
+    inline constexpr wchar_t CfgKeyQuest[] = L"Quest";
+    inline constexpr wchar_t CfgKeyParty[] = L"Party";
+    inline constexpr wchar_t CfgKeyGuild[] = L"Guild";
+    inline constexpr wchar_t CfgKeyMasterLevel[] = L"MasterLevel";
+    inline constexpr wchar_t CfgKeyWindowMenu[] = L"WindowMenu";
+    inline constexpr wchar_t CfgKeyCommand[] = L"Command";
+    inline constexpr wchar_t CfgKeyHelp[] = L"Help";
+    inline constexpr wchar_t CfgKeyChatCommands[] = L"ChatCommands";
+    inline constexpr wchar_t CfgKeyMoveMap[] = L"MoveMap";
+    inline constexpr wchar_t CfgKeyMiniMap[] = L"MiniMap";
+    inline constexpr wchar_t CfgKeyCashShop[] = L"CashShop";
+    inline constexpr wchar_t CfgKeyGensRanking[] = L"GensRanking";
+    inline constexpr wchar_t CfgKeyMuHelper[] = L"MuHelper";
 }
 
 namespace CfgDefaults
@@ -69,6 +96,8 @@ namespace CfgDefaults
     inline constexpr int CfgDefaultServerPort = 44406;
 
     inline constexpr int CfgDefaultZoom = 1735;  // OrbitalCamera DEFAULT_RADIUS — matches Default-cam camera-to-Hero distance
+    inline constexpr int CfgDefaultCameraYaw = 0;
+    inline constexpr int CfgDefaultCameraPitch = 0;
 
     // I18N locale code; "en" is the default the resx generator falls back to.
     inline constexpr wchar_t CfgDefaultUILocale[] = L"en";
@@ -85,4 +114,26 @@ namespace CfgDefaults
 
     // GLP-08: empty = no cap, try the highest core context available.
     inline constexpr wchar_t CfgDefaultMaxGLVersion[] = L"";
+
+    inline constexpr int CfgDefaultPotion1 = 'Q';
+    inline constexpr int CfgDefaultPotion2 = 'E';
+    inline constexpr int CfgDefaultPotion3 = 'R';
+    inline constexpr int CfgDefaultPotion4 = 'F';
+    inline constexpr int CfgDefaultChat = VK_RETURN;
+    inline constexpr int CfgDefaultFriends = 'N';
+    inline constexpr int CfgDefaultInventory = 'I';
+    inline constexpr int CfgDefaultCharacter = 'H';
+    inline constexpr int CfgDefaultQuest = 'T';
+    inline constexpr int CfgDefaultParty = 'P';
+    inline constexpr int CfgDefaultGuild = 'G';
+    inline constexpr int CfgDefaultMasterLevel = 'L';
+    inline constexpr int CfgDefaultWindowMenu = 'U';
+    inline constexpr int CfgDefaultCommand = 'O';
+    inline constexpr int CfgDefaultHelp = VK_F1;
+    inline constexpr int CfgDefaultChatCommands = 'C';
+    inline constexpr int CfgDefaultMoveMap = 'M';
+    inline constexpr int CfgDefaultMiniMap = VK_TAB;
+    inline constexpr int CfgDefaultCashShop = 'J';
+    inline constexpr int CfgDefaultGensRanking = 'B';
+    inline constexpr int CfgDefaultMuHelper = VK_HOME;
 }

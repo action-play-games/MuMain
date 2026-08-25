@@ -297,6 +297,7 @@ void SEASON3B::CNewUIMessageBoxButton::Render()
 }
 
 SEASON3B::CNewUICommonMessageBox::CNewUICommonMessageBox()
+    : m_fLayoutScale(1.0f)
 {
 }
 
@@ -317,14 +318,20 @@ DWORD SEASON3B::CNewUICommonMessageBox::GetType()
 
 bool SEASON3B::CNewUICommonMessageBox::Create(DWORD dwType, float fPriority)
 {
+    return CreateScaled(dwType, 1.0f, fPriority);
+}
+
+bool SEASON3B::CNewUICommonMessageBox::CreateScaled(DWORD dwType, float layoutScale, float fPriority)
+{
     m_dwType = dwType;
+    m_fLayoutScale = layoutScale;
 
     SetAddCallbackFunc();
 
-    const int x = (SCREEN_WIDTH / 2) - (MSGBOX_WIDTH / 2);
+    const int x = (SCREEN_WIDTH / 2) - (Scale(MSGBOX_WIDTH) / 2);
     const int y = 100;
-    const int width = MSGBOX_WIDTH;
-    const int height = MSGBOX_TOP_HEIGHT + MSGBOX_BOTTOM_HEIGHT;
+    const int width = Scale(MSGBOX_WIDTH);
+    const int height = Scale(MSGBOX_TOP_HEIGHT + MSGBOX_BOTTOM_HEIGHT);
 
     if (!CNewUIMessageBoxBase::Create(x, y, width, height, fPriority))
         return false;
@@ -361,11 +368,11 @@ void SEASON3B::CNewUICommonMessageBox::SetPos(int x, int y)
     CNewUIMessageBoxBase::SetPos(x, y);
 
     float fx, fy;
-    fx = GetPos().x + (((GetSize().cx / 2) - MSGBOX_BTN_WIDTH) / 2);
-    fy = GetPos().y + GetSize().cy - (MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
+    fx = GetPos().x + (((GetSize().cx / 2) - Scale(MSGBOX_BTN_WIDTH)) / 2);
+    fy = GetPos().y + GetSize().cy - Scale(MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
     m_BtnOk.SetPos(fx, fy);
-    fx = GetPos().x + (GetSize().cx / 2) + (((GetSize().cx / 2) - MSGBOX_BTN_WIDTH) / 2);
-    fy = GetPos().y + GetSize().cy - (MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
+    fx = GetPos().x + (GetSize().cx / 2) + (((GetSize().cx / 2) - Scale(MSGBOX_BTN_WIDTH)) / 2);
+    fy = GetPos().y + GetSize().cy - Scale(MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
     m_BtnCancel.SetPos(fx, fy);
 }
 
@@ -396,10 +403,10 @@ void SEASON3B::CNewUICommonMessageBox::SetButtonInfo()
     switch (m_dwType)
     {
     case MSGBOX_COMMON_TYPE_OK:
-        x = GetPos().x + (GetSize().cx / 2) - (MSGBOX_BTN_WIDTH / 2);
-        y = GetPos().y + GetSize().cy - (MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
-        width = MSGBOX_BTN_WIDTH;
-        height = MSGBOX_BTN_HEIGHT;
+        x = GetPos().x + (GetSize().cx / 2) - (Scale(MSGBOX_BTN_WIDTH) / 2);
+        y = GetPos().y + GetSize().cy - Scale(MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
+        width = Scale(MSGBOX_BTN_WIDTH);
+        height = Scale(MSGBOX_BTN_HEIGHT);
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
         m_BtnOk.SetInfo(CNewUIMessageBoxMng::IMAGE_MSGBOX_BTN_OK, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_OK);
 #else // KJH_ADD_INGAMESHOP_UI_SYSTEM
@@ -407,20 +414,20 @@ void SEASON3B::CNewUICommonMessageBox::SetButtonInfo()
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
         break;
     case MSGBOX_COMMON_TYPE_OKCANCEL:
-        x = GetPos().x + (((GetSize().cx / 2) - MSGBOX_BTN_WIDTH) / 2);
-        y = GetPos().y + GetSize().cy - (MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
-        width = MSGBOX_BTN_WIDTH;
-        height = MSGBOX_BTN_HEIGHT;
+        x = GetPos().x + (((GetSize().cx / 2) - Scale(MSGBOX_BTN_WIDTH)) / 2);
+        y = GetPos().y + GetSize().cy - Scale(MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
+        width = Scale(MSGBOX_BTN_WIDTH);
+        height = Scale(MSGBOX_BTN_HEIGHT);
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
         m_BtnOk.SetInfo(CNewUIMessageBoxMng::IMAGE_MSGBOX_BTN_OK, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_OK);
 #else // KJH_ADD_INGAMESHOP_UI_SYSTEM
         m_BtnOk.SetInfo(CNewUIMessageBoxMng::IMAGE_MSGBOX_BTN_OK, x, y, width, height);
 #endif // KJH_ADD_INGAMESHOP_UI_SYSTEM
 
-        x = GetPos().x + (GetSize().cx / 2) + (((GetSize().cx / 2) - MSGBOX_BTN_WIDTH) / 2);
-        y = GetPos().y + GetSize().cy - (MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
-        width = MSGBOX_BTN_WIDTH;
-        height = MSGBOX_BTN_HEIGHT;
+        x = GetPos().x + (GetSize().cx / 2) + (((GetSize().cx / 2) - Scale(MSGBOX_BTN_WIDTH)) / 2);
+        y = GetPos().y + GetSize().cy - Scale(MSGBOX_BTN_HEIGHT + MSGBOX_BTN_BOTTOM_BLANK);
+        width = Scale(MSGBOX_BTN_WIDTH);
+        height = Scale(MSGBOX_BTN_HEIGHT);
 #ifdef KJH_ADD_INGAMESHOP_UI_SYSTEM
         m_BtnCancel.SetInfo(CNewUIMessageBoxMng::IMAGE_MSGBOX_BTN_CANCEL, x, y, width, height, CNewUIMessageBoxButton::MSGBOX_BTN_SIZE_OK);
 #else // KJH_ADD_INGAMESHOP_UI_SYSTEM
@@ -435,11 +442,11 @@ void SEASON3B::CNewUICommonMessageBox::AddButtonBlank(int iAddLine)
     switch (m_dwType)
     {
     case MSGBOX_COMMON_TYPE_OK:
-        m_BtnOk.AddBlank(iAddLine * MSGBOX_MIDDLE_HEIGHT);
+        m_BtnOk.AddBlank(Scale(iAddLine * MSGBOX_MIDDLE_HEIGHT));
         break;
     case MSGBOX_COMMON_TYPE_OKCANCEL:
-        m_BtnOk.AddBlank(iAddLine * MSGBOX_MIDDLE_HEIGHT);
-        m_BtnCancel.AddBlank(iAddLine * MSGBOX_MIDDLE_HEIGHT);
+        m_BtnOk.AddBlank(Scale(iAddLine * MSGBOX_MIDDLE_HEIGHT));
+        m_BtnCancel.AddBlank(Scale(iAddLine * MSGBOX_MIDDLE_HEIGHT));
         break;
     }
 }
@@ -473,7 +480,7 @@ void SEASON3B::CNewUICommonMessageBox::AddMsg(const type_string& strMsg, DWORD d
             iLine = iLine + iOrigSize - 2;
         }
 
-        height += (MSGBOX_MIDDLE_HEIGHT * iLine);
+        height += Scale(MSGBOX_MIDDLE_HEIGHT * iLine);
         SetSize(GetSize().cx, height);
         AddButtonBlank(iLine);
     }
@@ -481,6 +488,7 @@ void SEASON3B::CNewUICommonMessageBox::AddMsg(const type_string& strMsg, DWORD d
 
 int SEASON3B::CNewUICommonMessageBox::SeparateText(const type_string& strMsg, DWORD dwColor, BYTE byFontType, int _TextSize)
 {
+    _TextSize = static_cast<int>(Scale(static_cast<float>(_TextSize)));
     SIZE TextSize;
     size_t TextExtentWidth;
     int iLine = 0;
@@ -603,13 +611,13 @@ void SEASON3B::CNewUICommonMessageBox::RenderFrame()
 {
     float x, y, width, height;
 
-    x = GetPos().x; y = GetPos().y + 2.f, width = GetSize().cx - MSGBOX_BACK_BLANK_WIDTH; height = GetSize().cy - MSGBOX_BACK_BLANK_HEIGHT;
+    x = GetPos().x; y = GetPos().y + Scale(2.f), width = GetSize().cx - Scale(MSGBOX_BACK_BLANK_WIDTH); height = GetSize().cy - Scale(MSGBOX_BACK_BLANK_HEIGHT);
     RenderImage(CNewUIMessageBoxMng::IMAGE_MSGBOX_BACK, x, y, width, height);
 
-    x = GetPos().x; y = GetPos().y, width = MSGBOX_WIDTH; height = MSGBOX_TOP_HEIGHT;
+    x = GetPos().x; y = GetPos().y, width = Scale(MSGBOX_WIDTH); height = Scale(MSGBOX_TOP_HEIGHT);
     RenderImage(CNewUIMessageBoxMng::IMAGE_MSGBOX_TOP, x, y, width, height);
 
-    x = GetPos().x; y += MSGBOX_TOP_HEIGHT; width = MSGBOX_WIDTH; height = MSGBOX_MIDDLE_HEIGHT;
+    x = GetPos().x; y += Scale(MSGBOX_TOP_HEIGHT); width = Scale(MSGBOX_WIDTH); height = Scale(MSGBOX_MIDDLE_HEIGHT);
     if (m_MsgDataList.size() > 2)
     {
         int iCount = m_MsgDataList.size() - 2;
@@ -620,7 +628,7 @@ void SEASON3B::CNewUICommonMessageBox::RenderFrame()
         }
     }
 
-    x = GetPos().x; width = MSGBOX_WIDTH; height = MSGBOX_BOTTOM_HEIGHT;
+    x = GetPos().x; width = Scale(MSGBOX_WIDTH); height = Scale(MSGBOX_BOTTOM_HEIGHT);
     RenderImage(CNewUIMessageBoxMng::IMAGE_MSGBOX_BOTTOM, x, y, width, height);
 }
 
@@ -628,7 +636,7 @@ void SEASON3B::CNewUICommonMessageBox::RenderTexts()
 {
     float x, y;
 
-    x = GetPos().x; y = GetPos().y + MSGBOX_TEXT_TOP_BLANK;
+    x = GetPos().x; y = GetPos().y + Scale(MSGBOX_TEXT_TOP_BLANK);
     auto vi = m_MsgDataList.begin();
     for (; vi != m_MsgDataList.end(); vi++)
     {
@@ -651,9 +659,9 @@ void SEASON3B::CNewUICommonMessageBox::RenderTexts()
         TextExtentWidth = (size_t)(TextSize.cx / g_fScreenRate_x);
         TextExtentHeight = (size_t)(TextSize.cy / g_fScreenRate_y);
 
-        x = GetPos().x + (MSGBOX_WIDTH / 2) - (TextExtentWidth / 2);
+        x = GetPos().x + (Scale(MSGBOX_WIDTH) / 2) - (TextExtentWidth / 2);
         g_pRenderText->RenderText((int)x, (int)y, (*vi)->strMsg.c_str());
-        y += (TextExtentHeight + 4);
+        y += (TextExtentHeight + Scale(4));
     }
 }
 

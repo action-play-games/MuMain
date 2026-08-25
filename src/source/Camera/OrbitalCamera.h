@@ -27,6 +27,7 @@ public:
     void OnActivate(const CameraState& previousState) override;
     void OnDeactivate() override;
     void ResetView() override;
+    void AdjustZoom(int steps) override;
     const char* GetName() const override { return "Orbital"; }
 
     // Phase 5: Scene-specific reset
@@ -108,6 +109,8 @@ private:
     static constexpr float MIN_RADIUS = 600.0f;
     static constexpr float MAX_RADIUS = 3000.0f;
     static constexpr float DEFAULT_RADIUS = 1735.0f;
+    static constexpr float ZOOM_STEP = 150.0f;
+    static constexpr float WHEEL_YAW_STEP = 10.0f;
 
     // Input state (middle-mouse drag tracking)
     struct InputState

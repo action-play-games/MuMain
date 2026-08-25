@@ -5,8 +5,10 @@
 #include "stdafx.h"
 #include <algorithm>
 #include "I18N/All.h"
+#include "Data/GameConfig/GameConfig.h"
 
 #include "UI/NewUI/HUD/NewUIMainFrameWindow.h"	// self
+#include "UI/NewUI/Inventory/NewUIInventoryCtrl.h"
 #include "UI/NewUI/Options/NewUIOptionWindow.h"
 #include "UI/NewUI/NewUISystem.h"
 #include "UI/Widgets/UIBaseDef.h"
@@ -19,6 +21,7 @@
 #include "Engine/Object/ZzzInventory.h"
 
 #include "GameLogic/Items/CSItemOption.h"
+#include "GameLogic/Items/QuickItemBindings.h"
 #include "GameLogic/Events/CSChaosCastle.h"
 #include "World/MapInfra/MapManager.h"
 #include "Character/CharacterManager.h"
@@ -30,6 +33,38 @@
 #ifdef PBG_ADD_INGAMESHOP_UI_MAINFRAME
 #include "GameShop/InGameShopSystem.h"
 #endif //PBG_ADD_INGAMESHOP_UI_MAINFRAME
+
+namespace
+{
+std::wstring GetShortcutLabel(int virtualKey)
+{
+    if ((virtualKey >= 'A' && virtualKey <= 'Z') || (virtualKey >= '0' && virtualKey <= '9'))
+        return std::wstring(1, static_cast<wchar_t>(virtualKey));
+    if (virtualKey >= VK_F1 && virtualKey <= VK_F12)
+        return L"F" + std::to_wstring(virtualKey - VK_F1 + 1);
+    switch (virtualKey)
+    {
+    case VK_RETURN: return L"Enter";
+    case VK_TAB: return L"Tab";
+    case VK_HOME: return L"Home";
+    case VK_END: return L"End";
+    case VK_INSERT: return L"Ins";
+    case VK_DELETE: return L"Del";
+    case VK_PRIOR: return L"PgUp";
+    case VK_NEXT: return L"PgDn";
+    case VK_UP: return L"Up";
+    case VK_DOWN: return L"Down";
+    case VK_LEFT: return L"Left";
+    case VK_RIGHT: return L"Right";
+    default: return L"?";
+    }
+}
+
+std::wstring MakeShortcutTooltip(const wchar_t* label, KeyBindingAction action)
+{
+    return std::wstring(label) + L" (" + GetShortcutLabel(GameConfig::GetInstance().GetKeyBinding(action)) + L")";
+}
+}
 
 SEASON3B::CNewUIMainFrameWindow::CNewUIMainFrameWindow()
 {
@@ -115,7 +150,6 @@ void SEASON3B::CNewUIMainFrameWindow::SetButtonInfo()
     x_Next += x_Add;
     m_BtnCShop.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
     m_BtnCShop.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
-    m_BtnCShop.ChangeToolTipText(&I18N::Game::MUItemShopX, true);
 
     m_BtnChaInfo.ChangeTextBackColor(RGBA(255, 255, 255, 0));
     m_BtnChaInfo.ChangeButtonImgState(true, IMAGE_MENU_BTN_CHAINFO, true);
@@ -123,7 +157,6 @@ void SEASON3B::CNewUIMainFrameWindow::SetButtonInfo()
     x_Next += x_Add;
     m_BtnChaInfo.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
     m_BtnChaInfo.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
-    m_BtnChaInfo.ChangeToolTipText(&I18N::Game::CharacterC, true);
 
     m_BtnMyInven.ChangeTextBackColor(RGBA(255, 255, 255, 0));
     m_BtnMyInven.ChangeButtonImgState(true, IMAGE_MENU_BTN_MYINVEN, true);
@@ -131,7 +164,6 @@ void SEASON3B::CNewUIMainFrameWindow::SetButtonInfo()
     x_Next += x_Add;
     m_BtnMyInven.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
     m_BtnMyInven.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
-    m_BtnMyInven.ChangeToolTipText(&I18N::Game::InventoryIV, true);
 
     m_BtnFriend.ChangeTextBackColor(RGBA(255, 255, 255, 0));
     m_BtnFriend.ChangeButtonImgState(true, IMAGE_MENU_BTN_FRIEND, true);
@@ -139,14 +171,22 @@ void SEASON3B::CNewUIMainFrameWindow::SetButtonInfo()
     x_Next += x_Add;
     m_BtnFriend.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
     m_BtnFriend.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
-    m_BtnFriend.ChangeToolTipText(&I18N::Game::FriendF, true);
 
     m_BtnWindow.ChangeTextBackColor(RGBA(255, 255, 255, 0));
     m_BtnWindow.ChangeButtonImgState(true, IMAGE_MENU_BTN_WINDOW, true);
     m_BtnWindow.ChangeButtonInfo(x_Next, y_Next, x_Add, y_Add);
     m_BtnWindow.ChangeImgColor(BUTTON_STATE_UP, RGBA(255, 255, 255, 255));
     m_BtnWindow.ChangeImgColor(BUTTON_STATE_DOWN, RGBA(255, 255, 255, 255));
-    m_BtnWindow.ChangeToolTipText(&I18N::Game::MenuU, true);
+    RefreshButtonTooltips();
+}
+
+void SEASON3B::CNewUIMainFrameWindow::RefreshButtonTooltips()
+{
+    m_BtnCShop.ChangeToolTipText(MakeShortcutTooltip(L"MU Item Shop", KeyBindingAction::CashShop), true);
+    m_BtnChaInfo.ChangeToolTipText(MakeShortcutTooltip(L"Character", KeyBindingAction::Character), true);
+    m_BtnMyInven.ChangeToolTipText(MakeShortcutTooltip(L"Inventory", KeyBindingAction::Inventory), true);
+    m_BtnFriend.ChangeToolTipText(MakeShortcutTooltip(L"Friends", KeyBindingAction::Friends), true);
+    m_BtnWindow.ChangeToolTipText(MakeShortcutTooltip(L"Window menu", KeyBindingAction::WindowMenu), true);
 }
 
 void SEASON3B::CNewUIMainFrameWindow::Release()
@@ -737,7 +777,7 @@ bool SEASON3B::CNewUIMainFrameWindow::UpdateMouseEvent()
         return true;
     }
 
-    if (BtnProcess() == true)
+    if (m_ItemHotKey.UpdateMouseEvent() == false || BtnProcess() == true)
     {
         return false;
     }
@@ -943,23 +983,60 @@ SEASON3B::CNewUIItemHotKey::~CNewUIItemHotKey()
 {
 }
 
+bool SEASON3B::CNewUIItemHotKey::UpdateMouseEvent()
+{
+    if (!SEASON3B::IsRelease(VK_LBUTTON))
+    {
+        return true;
+    }
+
+    const int hotKey = GetHotKeyAtMouse();
+    CNewUIPickedItem* pickedItem = CNewUIInventoryCtrl::GetPickedItem();
+    if (hotKey == -1 || pickedItem == nullptr)
+    {
+        return true;
+    }
+
+    ITEM* item = pickedItem->GetItem();
+    CNewUIInventoryCtrl* sourceInventory = pickedItem->GetOwnerInventory();
+    if (item != nullptr
+        && sourceInventory != nullptr
+        && sourceInventory->GetStorageType() == STORAGE_TYPE::INVENTORY
+        && CNewUIMyInventory::CanRegisterItemHotKey(item->Type))
+    {
+        SetHotKey(hotKey, item->Type, item->Level);
+        PlayBuffer(SOUND_GET_ITEM01);
+    }
+
+    CNewUIInventoryCtrl::BackupPickedItem();
+    MouseLButton = false;
+    MouseLButtonPop = false;
+    MouseLButtonPush = false;
+    return false;
+}
+
 bool SEASON3B::CNewUIItemHotKey::UpdateKeyEvent()
 {
+    if (g_pChatInputBox->HaveFocus())
+    {
+        return true;
+    }
+
     int iIndex = -1;
 
-    if (SEASON3B::IsPress('Q') == true)
+    if (SEASON3B::IsPress(GameConfig::GetInstance().GetKeyBinding(KeyBindingAction::Potion1)) == true)
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_Q);
     }
-    else if (SEASON3B::IsPress('W') == true)
+    else if (SEASON3B::IsPress(GameConfig::GetInstance().GetKeyBinding(KeyBindingAction::Potion2)) == true)
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_W);
     }
-    else if (SEASON3B::IsPress('E') == true)
+    else if (SEASON3B::IsPress(GameConfig::GetInstance().GetKeyBinding(KeyBindingAction::Potion3)) == true)
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_E);
     }
-    else if (SEASON3B::IsPress('R') == true)
+    else if (SEASON3B::IsPress(GameConfig::GetInstance().GetKeyBinding(KeyBindingAction::Potion4)) == true)
     {
         iIndex = GetHotKeyItemIndex(HOTKEY_R);
     }
@@ -995,202 +1072,81 @@ bool SEASON3B::CNewUIItemHotKey::UpdateKeyEvent()
     return true;
 }
 
-int SEASON3B::CNewUIItemHotKey::GetHotKeyItemIndex(int iType, bool bItemCount)
+int SEASON3B::CNewUIItemHotKey::GetHotKeyAtMouse() const
 {
-    int iStartItemType = 0, iEndItemType = 0;
-    int i, j;
+    constexpr int firstSlotX = 0;
+    constexpr int slotY = 441;
+    constexpr int slotWidth = 38;
+    constexpr int slotHeight = 39;
 
-    switch (iType)
+    for (int hotKey = 0; hotKey < HOTKEY_COUNT; ++hotKey)
     {
-    case HOTKEY_Q:
-        if (GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
+        if (SEASON3B::CheckMouseIn(
+            firstSlotX + hotKey * slotWidth,
+            slotY,
+            slotWidth,
+            slotHeight))
         {
-            if (m_iHotKeyItemType[iType] >= ITEM_SMALL_MANA_POTION && m_iHotKeyItemType[iType] <= ITEM_LARGE_MANA_POTION)
-            {
-                iStartItemType = ITEM_LARGE_MANA_POTION; iEndItemType = ITEM_SMALL_MANA_POTION;
-            }
-            else
-            {
-                iStartItemType = ITEM_LARGE_HEALING_POTION; iEndItemType = ITEM_APPLE;
-            }
+            return hotKey;
         }
-        break;
-    case HOTKEY_W:
-        if (GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
-        {
-            if (m_iHotKeyItemType[iType] >= ITEM_APPLE && m_iHotKeyItemType[iType] <= ITEM_LARGE_HEALING_POTION)
-            {
-                iStartItemType = ITEM_LARGE_HEALING_POTION; iEndItemType = ITEM_APPLE;
-            }
-            else
-            {
-                iStartItemType = ITEM_LARGE_MANA_POTION; iEndItemType = ITEM_SMALL_MANA_POTION;
-            }
-        }
-        break;
-    case HOTKEY_E:
-        if (GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
-        {
-            if (m_iHotKeyItemType[iType] >= ITEM_APPLE && m_iHotKeyItemType[iType] <= ITEM_LARGE_HEALING_POTION)
-            {
-                iStartItemType = ITEM_LARGE_HEALING_POTION; iEndItemType = ITEM_APPLE;
-            }
-            else if (m_iHotKeyItemType[iType] >= ITEM_SMALL_MANA_POTION && m_iHotKeyItemType[iType] <= ITEM_LARGE_MANA_POTION)
-            {
-                iStartItemType = ITEM_LARGE_MANA_POTION; iEndItemType = ITEM_SMALL_MANA_POTION;
-            }
-            else
-            {
-                iStartItemType = ITEM_ANTIDOTE; iEndItemType = ITEM_ANTIDOTE;
-            }
-        }
-        break;
-    case HOTKEY_R:
-        if (GetHotKeyCommonItem(iType, iStartItemType, iEndItemType) == false)
-        {
-            if (m_iHotKeyItemType[iType] >= ITEM_APPLE && m_iHotKeyItemType[iType] <= ITEM_LARGE_HEALING_POTION)
-            {
-                iStartItemType = ITEM_LARGE_HEALING_POTION; iEndItemType = ITEM_APPLE;
-            }
-            else if (m_iHotKeyItemType[iType] >= ITEM_SMALL_MANA_POTION && m_iHotKeyItemType[iType] <= ITEM_LARGE_MANA_POTION)
-            {
-                iStartItemType = ITEM_LARGE_MANA_POTION; iEndItemType = ITEM_SMALL_MANA_POTION;
-            }
-            else
-            {
-                iStartItemType = ITEM_LARGE_SHIELD_POTION; iEndItemType = ITEM_SMALL_SHIELD_POTION;
-            }
-        }
-        break;
-    }
-
-    int iItemCount = 0;
-    ITEM* pItem = NULL;
-
-    int iNumberofItems = g_pMyInventory->GetInventoryCtrl()->GetNumberOfItems();
-    for (i = iStartItemType; i >= iEndItemType; --i)
-    {
-        if (bItemCount)
-        {
-            for (j = 0; j < iNumberofItems; ++j)
-            {
-                pItem = g_pMyInventory->GetInventoryCtrl()->GetItem(j);
-                if (pItem == NULL)
-                {
-                    continue;
-                }
-
-                if (
-                    (pItem->Type == i && pItem->Level == m_iHotKeyItemLevel[iType])
-                    || (pItem->Type == i && (pItem->Type >= ITEM_APPLE && pItem->Type <= ITEM_LARGE_HEALING_POTION))
-                    )
-                {
-                    if (pItem->Type == ITEM_ALE
-                        || pItem->Type == ITEM_TOWN_PORTAL_SCROLL
-                        || pItem->Type == ITEM_POTION + 20
-                        )
-                    {
-                        iItemCount++;
-                    }
-                    else
-                    {
-                        iItemCount += pItem->Durability;
-                    }
-                }
-            }
-        }
-        else
-        {
-            int iIndex = -1;
-            if (i >= ITEM_APPLE && i <= ITEM_LARGE_HEALING_POTION)
-            {
-                iIndex = g_pMyInventory->FindItemReverseIndex(i);
-            }
-            else
-            {
-                iIndex = g_pMyInventory->FindItemReverseIndex(i, m_iHotKeyItemLevel[iType]);
-            }
-
-            if (-1 != iIndex)
-            {
-                pItem = g_pMyInventory->FindItem(iIndex);
-                if ((pItem->Type != ITEM_SIEGE_POTION
-                    && pItem->Type != ITEM_TOWN_PORTAL_SCROLL
-                    && pItem->Type != ITEM_POTION + 20)
-                    || pItem->Level == m_iHotKeyItemLevel[iType]
-                    )
-                {
-                    return iIndex;
-                }
-            }
-        }
-    }
-
-    if (bItemCount == true)
-    {
-        return iItemCount;
     }
 
     return -1;
 }
 
-bool SEASON3B::CNewUIItemHotKey::GetHotKeyCommonItem(IN int iHotKey, OUT int& iStart, OUT int& iEnd)
+int SEASON3B::CNewUIItemHotKey::GetHotKeyItemIndex(int iType, bool bItemCount)
 {
-    switch (m_iHotKeyItemType[iHotKey])
+    if (iType < 0 || iType >= HOTKEY_COUNT || m_iHotKeyItemType[iType] == -1)
     {
-    case ITEM_SIEGE_POTION:
-    case ITEM_ANTIDOTE:
-    case ITEM_ALE:
-    case ITEM_TOWN_PORTAL_SCROLL:
-    case ITEM_POTION + 20:
-    case ITEM_JACK_OLANTERN_BLESSINGS:
-    case ITEM_JACK_OLANTERN_WRATH:
-    case ITEM_JACK_OLANTERN_CRY:
-    case ITEM_JACK_OLANTERN_FOOD:
-    case ITEM_JACK_OLANTERN_DRINK:
-    case ITEM_POTION + 70:
-    case ITEM_POTION + 71:
-    case ITEM_POTION + 78:
-    case ITEM_POTION + 79:
-    case ITEM_POTION + 80:
-    case ITEM_POTION + 81:
-    case ITEM_POTION + 82:
-    case ITEM_POTION + 94:
-    case ITEM_CHERRY_BLOSSOM_WINE:
-    case ITEM_CHERRY_BLOSSOM_RICE_CAKE:
-    case ITEM_CHERRY_BLOSSOM_FLOWER_PETAL:
-    case ITEM_POTION + 133:
-        if (m_iHotKeyItemType[iHotKey] != ITEM_POTION + 20 || m_iHotKeyItemLevel[iHotKey] == 0)
-        {
-            iStart = iEnd = m_iHotKeyItemType[iHotKey];
-            return true;
-        }
-        break;
-    default:
-        if (m_iHotKeyItemType[iHotKey] >= ITEM_SMALL_SHIELD_POTION && m_iHotKeyItemType[iHotKey] <= ITEM_LARGE_SHIELD_POTION)
-        {
-            iStart = ITEM_LARGE_SHIELD_POTION; iEnd = ITEM_SMALL_SHIELD_POTION;
-            return true;
-        }
-        else if (m_iHotKeyItemType[iHotKey] >= ITEM_SMALL_COMPLEX_POTION && m_iHotKeyItemType[iHotKey] <= ITEM_LARGE_COMPLEX_POTION)
-        {
-            iStart = ITEM_LARGE_COMPLEX_POTION; iEnd = ITEM_SMALL_COMPLEX_POTION;
-            return true;
-        }
-        break;
+        return bItemCount ? 0 : -1;
     }
-    return false;
-}
 
-int SEASON3B::CNewUIItemHotKey::GetHotKeyItemCount(int iType)
-{
-    return 0;
+    const int boundItemType = m_iHotKeyItemType[iType];
+    const int boundItemLevel = m_iHotKeyItemLevel[iType];
+
+    if (!bItemCount)
+    {
+        return g_pMyInventory->FindItemReverseIndex(boundItemType, boundItemLevel);
+    }
+
+    int itemCount = 0;
+    const int numberOfItems = g_pMyInventory->GetInventoryCtrl()->GetNumberOfItems();
+    for (int itemIndex = 0; itemIndex < numberOfItems; ++itemIndex)
+    {
+        const ITEM* item = g_pMyInventory->GetInventoryCtrl()->GetItem(itemIndex);
+        if (item == nullptr
+            || !GameLogic::Items::QuickBindings::MatchesExactItem(
+                boundItemType,
+                boundItemLevel,
+                item->Type,
+                item->Level))
+        {
+            continue;
+        }
+
+        if (item->Type == ITEM_ALE
+            || item->Type == ITEM_TOWN_PORTAL_SCROLL
+            || item->Type == ITEM_POTION + 20)
+        {
+            ++itemCount;
+        }
+        else
+        {
+            itemCount += static_cast<int>(item->Durability);
+        }
+    }
+
+    return itemCount;
 }
 
 void SEASON3B::CNewUIItemHotKey::SetHotKey(int iHotKey, int iItemType, int iItemLevel)
 {
-    if (iHotKey != -1 && CNewUIMyInventory::CanRegisterItemHotKey(iItemType) == true
-        )
+    if (iHotKey < 0 || iHotKey >= HOTKEY_COUNT)
+    {
+        return;
+    }
+
+    if (iItemType != -1 && CNewUIMyInventory::CanRegisterItemHotKey(iItemType))
     {
         m_iHotKeyItemType[iHotKey] = iItemType;
         m_iHotKeyItemLevel[iHotKey] = iItemLevel;
@@ -1204,7 +1160,7 @@ void SEASON3B::CNewUIItemHotKey::SetHotKey(int iHotKey, int iItemType, int iItem
 
 int SEASON3B::CNewUIItemHotKey::GetHotKey(int iHotKey)
 {
-    if (iHotKey != -1)
+    if (iHotKey >= 0 && iHotKey < HOTKEY_COUNT)
     {
         return m_iHotKeyItemType[iHotKey];
     }
@@ -1214,7 +1170,7 @@ int SEASON3B::CNewUIItemHotKey::GetHotKey(int iHotKey)
 
 int SEASON3B::CNewUIItemHotKey::GetHotKeyLevel(int iHotKey)
 {
-    if (iHotKey != -1)
+    if (iHotKey >= 0 && iHotKey < HOTKEY_COUNT)
     {
         return m_iHotKeyItemLevel[iHotKey];
     }
@@ -1246,6 +1202,20 @@ void SEASON3B::CNewUIItemHotKey::RenderItemCount()
     float x, y, width, height;
 
     glColor4f(1.f, 1.f, 1.f, 1.f);
+
+    // The original HUD texture contains the legacy Q/W/E/R glyphs. Cover
+    // that small label area and render the current configured keys so the
+    // visual contract always matches the input contract.
+    g_pRenderText->SetFont(g_hFontBold);
+    g_pRenderText->SetTextColor(255, 220, 90, 255);
+    g_pRenderText->SetBgColor(15, 15, 15, 255);
+    for (int i = 0; i < HOTKEY_COUNT; ++i)
+    {
+        const auto action = static_cast<KeyBindingAction>(static_cast<int>(KeyBindingAction::Potion1) + i);
+        const std::wstring label = GetShortcutLabel(GameConfig::GetInstance().GetKeyBinding(action));
+        g_pRenderText->RenderText(3 + i * 38, 455, label.c_str(), 15, 0, RT3_SORT_CENTER);
+    }
+    g_pRenderText->SetBgColor(0);
 
     for (int i = 0; i < HOTKEY_COUNT; ++i)
     {

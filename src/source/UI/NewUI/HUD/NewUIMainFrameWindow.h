@@ -48,6 +48,7 @@ namespace SEASON3B
         CNewUIItemHotKey();
         virtual ~CNewUIItemHotKey();
 
+        bool UpdateMouseEvent();
         bool UpdateKeyEvent();
 
         void SetHotKey(int iHotKey, int iItemType, int iItemLevel);
@@ -58,9 +59,8 @@ namespace SEASON3B
         void RenderItemCount();
 
     private:
+        int GetHotKeyAtMouse() const;
         int GetHotKeyItemIndex(int iType, bool bItemCount = false);
-        bool GetHotKeyCommonItem(IN int iHotKey, OUT int& iStart, OUT int& iEnd);
-        int GetHotKeyItemCount(int iType);
 
         int m_iHotKeyItemType[HOTKEY_COUNT];
         int m_iHotKeyItemLevel[HOTKEY_COUNT];
@@ -224,6 +224,7 @@ namespace SEASON3B
 
         // buttons
         void SetBtnState(int iBtnType, bool bStateDown);
+        void RefreshButtonTooltips();
 
         static void UI2DEffectCallback(LPVOID pClass, DWORD dwParamA, DWORD dwParamB);
 

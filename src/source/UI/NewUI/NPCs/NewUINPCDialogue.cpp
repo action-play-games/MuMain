@@ -399,6 +399,24 @@ void CNewUINPCDialogue::SetContents(DWORD dwDlgIndex)
     m_nSelSelText = 0;
 }
 
+void CNewUINPCDialogue::RefreshLocalizedContent()
+{
+    if (!IsVisible())
+        return;
+
+    if (m_bQuestListMode)
+    {
+        const int questCount = (std::max)(0, m_nSelTextCount - 1);
+        SetCurNPCWords(questCount);
+        SetQuestListText(m_adwQuestIndex, questCount);
+    }
+    else
+    {
+        SetCurNPCWords();
+        SetCurSelTexts();
+    }
+}
+
 void CNewUINPCDialogue::SetCurNPCWords(int nQuestListCount)
 {
     memset(m_aszNPCWords[0], 0, sizeof(wchar_t) * ND_NPC_LINE_MAX * ND_WORDS_ROW_MAX);

@@ -4,8 +4,10 @@
 
 #include "stdafx.h"
 #include "QuestMng.h"
+#include "Data/Translation/LegacyTextEncoding.h"
 #include "I18N/All.h"
 
+#include <array>
 
 
 #include "Core/Platform/CrtDbg.h"
@@ -17,6 +19,73 @@
 #define	QM_QUESTPROGRESS_FILE		L"Data\\Local\\QuestProgress.bmd"
 
 #define	QM_QUESTWORDS_FILE			std::wstring(L"Data\\Local\\"+g_strSelectedML+L"\\QuestWords_"+g_strSelectedML+L".bmd").c_str()
+
+namespace
+{
+    constexpr std::size_t MaximumQuestWordsLength = 1024;
+    constexpr int ShadowPhantomAcceptQuestWordsIndex = 298;
+
+#pragma pack(push, 1)
+    struct SQuestWordsHeader
+    {
+        int m_nIndex;
+        short m_nWordsLen;
+    };
+#pragma pack(pop)
+
+    enum class QuestWordsRecordReadResult
+    {
+        Success,
+        EndOfFile,
+        Invalid,
+    };
+
+    QuestWordsRecordReadResult ReadQuestWordsRecord(
+        FILE* file,
+        int& index,
+        std::wstring& words)
+    {
+        SQuestWordsHeader header{};
+        const auto headerBytes = ::fread(&header, 1, sizeof(header), file);
+        if (headerBytes == 0 && ::feof(file) != 0)
+        {
+            return QuestWordsRecordReadResult::EndOfFile;
+        }
+
+        if (headerBytes != sizeof(header))
+        {
+            return QuestWordsRecordReadResult::Invalid;
+        }
+
+        ::BuxConvert(reinterpret_cast<BYTE*>(&header), static_cast<int>(sizeof(header)));
+        if (header.m_nWordsLen < 0
+            || static_cast<std::size_t>(header.m_nWordsLen) > MaximumQuestWordsLength)
+        {
+            return QuestWordsRecordReadResult::Invalid;
+        }
+
+        std::array<char, MaximumQuestWordsLength> rawWords{};
+        const auto wordsLength = static_cast<std::size_t>(header.m_nWordsLen);
+        if (wordsLength > 0
+            && ::fread(rawWords.data(), 1, wordsLength, file) != wordsLength)
+        {
+            return QuestWordsRecordReadResult::Invalid;
+        }
+
+        ::BuxConvert(reinterpret_cast<BYTE*>(rawWords.data()), header.m_nWordsLen);
+
+        std::array<wchar_t, MaximumQuestWordsLength + 1> decodedWords{};
+        Data::Translation::LegacyText::ConvertWindows1252ToWide(
+            decodedWords.data(),
+            decodedWords.size(),
+            rawWords.data(),
+            wordsLength);
+
+        index = header.m_nIndex;
+        words.assign(decodedWords.data());
+        return QuestWordsRecordReadResult::Success;
+    }
+}
 
 CQuestMng g_QuestMng;
 
@@ -34,7 +103,13 @@ void CQuestMng::LoadQuestScript()
 {
     LoadNPCDialogueScript();
     LoadQuestProgressScript();
-    LoadQuestWordsScript();
+    if (!ReloadLocalizedQuestWords())
+    {
+        wchar_t szMessage[256];
+        ::mu_swprintf(szMessage, L"%ls file not found.\r\n", QM_QUESTWORDS_FILE);
+        ::MessageBox(g_hWnd, szMessage, NULL, MB_OK);
+        ::PostMessage(g_hWnd, WM_DESTROY, 0, 0);
+    }
 }
 
 void CQuestMng::LoadNPCDialogueScript()
@@ -99,7 +174,21 @@ void CQuestMng::LoadQuestProgressScript()
     ::fclose(fp);
 }
 
-void CQuestMng::LoadQuestWordsScript()
+bool CQuestMng::ReloadLocalizedQuestWords()
+{
+    QuestWordsMap localizedWords;
+    if (!LoadQuestWordsScript(localizedWords))
+        return false;
+
+    localizedWords.insert_or_assign(
+        ShadowPhantomAcceptQuestWordsIndex,
+        I18N::Dialog::ShadowPhantomAcceptQuest);
+
+    m_mapQuestWords.swap(localizedWords);
+    return true;
+}
+
+bool CQuestMng::LoadQuestWordsScript(QuestWordsMap& destination)
 {
     FILE* fp = ::_wfopen(QM_QUESTWORDS_FILE, L"rb");
     if (fp == NULL)
@@ -107,37 +196,37 @@ void CQuestMng::LoadQuestWordsScript()
         wchar_t szMessage[256];
         ::mu_swprintf(szMessage, L"%ls file not found.\r\n", QM_QUESTWORDS_FILE);
         g_ErrorReport.Write(szMessage);
-        ::MessageBox(g_hWnd, szMessage, NULL, MB_OK);
-        ::PostMessage(g_hWnd, WM_DESTROY, 0, 0);
-        return;
+        return false;
     }
 
-#pragma pack(push, 1)
-    struct SQuestWordsHeader
+    while (true)
     {
-        int		m_nIndex;
-        short	m_nWordsLen;
-    };
-#pragma pack(pop)
+        int index = 0;
+        std::wstring words;
+        const auto readResult = ReadQuestWordsRecord(fp, index, words);
+        if (readResult == QuestWordsRecordReadResult::EndOfFile)
+        {
+            break;
+        }
 
-    int nSize = sizeof(SQuestWordsHeader);
-    SQuestWordsHeader sQuestWordsHeader;
-    char rawWords[1024] { };
-    wchar_t szWords[1024] { };
+        if (readResult == QuestWordsRecordReadResult::Invalid)
+        {
+            wchar_t szMessage[256];
+            ::mu_swprintf_s(
+                szMessage,
+                std::size(szMessage),
+                L"%ls contains an invalid quest words record.\r\n",
+                QM_QUESTWORDS_FILE);
+            g_ErrorReport.Write(szMessage);
+            ::fclose(fp);
+            return false;
+        }
 
-    while (0 != ::fread(&sQuestWordsHeader, nSize, 1, fp))
-    {
-        ::BuxConvert((BYTE*)&sQuestWordsHeader, nSize);
-
-        ::fread(rawWords, sQuestWordsHeader.m_nWordsLen, 1, fp);
-        ::BuxConvert((BYTE*)rawWords, sQuestWordsHeader.m_nWordsLen);
-        CMultiLanguage::ConvertFromUtf8(szWords, rawWords, 1024);
-
-        std::wstring strWords = szWords;
-        m_mapQuestWords.insert(std::make_pair(sQuestWordsHeader.m_nIndex, strWords));
+        destination.insert(std::make_pair(index, std::move(words)));
     }
 
     ::fclose(fp);
+    return true;
 }
 
 void CQuestMng::SetQuestRequestReward(const BYTE* pbyRequestRewardPacket)

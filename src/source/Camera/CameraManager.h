@@ -46,6 +46,12 @@ public:
     void CycleToNextMode();
 
     /**
+     * @brief Adjusts zoom on the active gameplay camera.
+     * @param steps Negative = closer, positive = farther.
+     */
+    void AdjustZoom(int steps);
+
+    /**
      * @brief Gets current camera mode
      */
     CameraMode GetCurrentMode() const { return m_CurrentMode; }
@@ -56,10 +62,10 @@ public:
     ICamera* GetActiveCamera() const { return m_pActiveCamera; }
 
     /**
-     * @brief Whether camera zoom (and orbital rotation) is locked.
+     * @brief Whether player-controlled camera rotation and zoom are locked.
      *
-     * F10 toggles this flag. It defaults to true so the camera doesn't
-     * react to the wheel until the player explicitly unlocks it.
+     * F10 toggles this flag. F11 remains available to restore the default
+     * view even while the camera is locked.
      */
     bool IsZoomLocked() const { return m_ZoomLocked; }
 
@@ -87,7 +93,7 @@ private:
 
     CameraMode m_CurrentMode;
     ICamera* m_pActiveCamera;
-    bool m_ZoomLocked = true;  // F10 toggles; default = locked
+    bool m_ZoomLocked = false;  // F10 toggles player-controlled camera input
 
     // Camera instances
     std::unique_ptr<ICamera> m_pDefaultCamera;

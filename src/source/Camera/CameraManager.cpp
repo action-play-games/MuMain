@@ -187,6 +187,15 @@ void CameraManager::CycleToNextMode()
     SetCameraMode(nextMode);
 }
 
+void CameraManager::AdjustZoom(int steps)
+{
+    extern EGameScene SceneFlag;
+    if (steps == 0 || SceneFlag != MAIN_SCENE || !m_pActiveCamera || m_ZoomLocked)
+        return;
+
+    m_pActiveCamera->AdjustZoom(steps);
+}
+
 #ifdef _EDITOR
 bool CameraManager::GetSpectatedCameraState(vec3_t outPos, vec3_t outAngle) const
 {

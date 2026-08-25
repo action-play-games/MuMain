@@ -101,6 +101,7 @@ namespace SEASON3B
 
         void SetContents(DWORD dwDlgIndex);
         void SetContributePoint(DWORD dwContributePoint);
+        void RefreshLocalizedContent();
 
         void ProcessQuestListReceive(DWORD* adwSrcQuestIndex, int nIndexCount);
         void ProcessGensJoiningReceive(BYTE byResult, BYTE byInfluence);

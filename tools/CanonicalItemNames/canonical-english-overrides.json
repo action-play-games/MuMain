@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "catalog": "src/bin/Data/Local/Eng/Item_Eng.bmd",
+  "overrides": [
+    {
+      "index": 7270,
+      "expectedBytesHex": "4761696F6EA1AF73204F72646572",
+      "replacement": "Gaion's Order",
+      "reason": "Replace the only non-UTF-8 item name in the canonical English catalog."
+    }
+  ]
+}

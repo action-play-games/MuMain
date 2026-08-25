@@ -1,9 +1,36 @@
 #pragma once
 
 #include <filesystem>
+#include <array>
 #include <string>
 #include <vector>
 #include "Core/Platform/WinCompat.h"
+
+enum class KeyBindingAction : size_t
+{
+    Potion1,
+    Potion2,
+    Potion3,
+    Potion4,
+    Chat,
+    Friends,
+    Inventory,
+    Character,
+    Quest,
+    Party,
+    Guild,
+    MasterLevel,
+    WindowMenu,
+    Command,
+    Help,
+    ChatCommands,
+    MoveMap,
+    MiniMap,
+    CashShop,
+    GensRanking,
+    MuHelper,
+    Count,
+};
 
 class GameConfig
 {
@@ -58,9 +85,8 @@ public:
     void SetServerIP(const std::wstring& ip);
     void SetServerPort(int port);
 
-    // UI — I18N locale code ("en", "de", ...) for the typed translation
-    // accessors. Distinct from GetLanguageSelection above, which is the
-    // legacy "Eng"/"Por"/"Spn" data-dir prefix used by .bmd asset loaders.
+    // UI locale for the typed translations. Setting it also keeps the legacy
+    // Eng/Por/Spn asset prefix synchronized so one player choice controls both.
     std::wstring GetUILocale() const { return m_uiLocale; }
     void SetUILocale(const std::wstring& locale);
 
@@ -80,6 +106,16 @@ public:
     // Camera
     int GetZoom() const { return m_zoom; }
     void SetZoom(int zoom);
+    int GetCameraYaw() const { return m_cameraYaw; }
+    void SetCameraYaw(int yaw);
+    int GetCameraPitch() const { return m_cameraPitch; }
+    void SetCameraPitch(int pitch);
+
+    // Key bindings are intentionally local. WASD is not represented here: it
+    // is reserved for movement and can neither be rebound nor claimed by UI.
+    int GetKeyBinding(KeyBindingAction action) const;
+    bool TrySetKeyBinding(KeyBindingAction action, int virtualKey);
+    void ResetKeyBindingsToDefaults();
 
     // Helpers
     static std::wstring BinaryToHex(const BYTE* data, DWORD size);
@@ -118,6 +154,10 @@ private:
     std::wstring m_fontSelection;
 
     int m_zoom;
+    int m_cameraYaw = 0;
+    int m_cameraPitch = 0;
+
+    std::array<int, static_cast<size_t>(KeyBindingAction::Count)> m_keyBindings{};
 
     int ReadInt(const wchar_t* section, const wchar_t* key, int defaultValue);
     void WriteInt(const wchar_t* section, const wchar_t* key, int value);
@@ -135,4 +175,8 @@ private:
 
     std::wstring DecryptSetting(const std::wstring& hexInput);
     std::wstring EncryptSetting(const wchar_t* input);
+    void LoadKeyBindings();
+    void SaveKeyBindings();
+    bool IsValidKeyBinding(int virtualKey) const;
+    bool IsReservedMovementKey(int virtualKey) const;
 };
